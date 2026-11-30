@@ -49,7 +49,7 @@ docs/                        # usage.md, output.md, reference_data.md
 Typical invocation (from the README):
 
 ```bash
-nextflow run -c cluster.config Ferlab-Ste-Justine/snv-post-processing -r "v3.0.0" \
+nextflow run -c cluster.config Ferlab-Ste-Justine/snv-post-processing -r "v4.0.0" \
     -params-file params.json \
     --input samplesheet.csv \
     --outdir results/dir \

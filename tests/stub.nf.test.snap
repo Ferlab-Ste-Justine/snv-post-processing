@@ -44,7 +44,7 @@
                     "bcftools": "1.20"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
@@ -94,7 +94,7 @@
                     "bcftools": "1.20"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
@@ -147,7 +147,7 @@
                     "bcftools": "1.20"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
@@ -207,7 +207,7 @@
                     "bcftools": "1.20"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
@@ -232,7 +232,7 @@
                     "slivar": "0.3.1"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
@@ -285,7 +285,7 @@
                     "bcftools": "1.20"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
@@ -354,7 +354,7 @@
                     "bcftools": "1.20"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
@@ -387,7 +387,7 @@
                     "slivar": "0.3.1"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
@@ -420,7 +420,7 @@
                     "slivar": "0.3.1"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
@@ -459,7 +459,7 @@
                     "bcftools": "1.20"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
@@ -476,7 +476,7 @@
                     "exomiser": "14.0.0"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
