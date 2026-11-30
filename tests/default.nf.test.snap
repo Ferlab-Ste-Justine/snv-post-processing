@@ -292,7 +292,7 @@
                     "bcftools": "1.20"
                 },
                 "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v3.0.0"
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],

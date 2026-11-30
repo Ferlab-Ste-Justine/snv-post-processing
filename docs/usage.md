@@ -63,7 +63,7 @@ These files must be correctly downloaded and specified through pipeline paramete
 The typical command for running the pipeline is as follows:
 
 ```bash
-nextflow run -c fusion.config Ferlab-Ste-Justine/snv-post-processing -r "v3.0.0" \
+nextflow run -c fusion.config Ferlab-Ste-Justine/snv-post-processing -r "v4.0.0" \
     -params-file params.json  \
    --input samplesheet.csv \
    --outdir results/dir \
@@ -299,7 +299,7 @@ nextflow pull Ferlab-Ste-Justine/snv-post-processing
 
 It is a good idea to specify a pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
 
-First, go to the [Ferlab-Ste-Justine/snv-post-processing releases page](https://github.com/Ferlab-Ste-Justine/snv-post-processing/tags) and find the latest pipeline version - numeric only (eg. `v3.0.0`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r v3.0.0`. Of course, you can switch to another version by changing the number after the `-r` flag.
+First, go to the [Ferlab-Ste-Justine/snv-post-processing releases page](https://github.com/Ferlab-Ste-Justine/snv-post-processing/tags) and find the latest pipeline version - numeric only (eg. `v4.0.0`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r v4.0.0`. Of course, you can switch to another version by changing the number after the `-r` flag.
 
 This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
 
