@@ -10,6 +10,42 @@ def isToolIncluded(tool) {
     return params.tools && params.tools.split(",").contains(tool)
 }
 
+// The exomiser analysis file for a sequencing type: exomiser_analysis_wes for WES,
+// exomiser_analysis_wgs otherwise.
+def exomiserAnalysisFile(sequencing_type) {
+    return file(sequencing_type == 'WES' ? params.exomiser_analysis_wes : params.exomiser_analysis_wgs)
+}
+
+// The pathogenicitySources an exomiser analysis file lists (YAML, or JSON).
+def exomiserPathogenicitySources(analysis_file) {
+    def analysis = new org.yaml.snakeyaml.Yaml().load(file(analysis_file).text)
+    return (analysis instanceof Map ? (analysis.pathogenicitySources ?: []) : []).collect { source -> source.toString() }
+}
+
+// Fails the run when the analysis file of a sequencing type lists REMM or CADD but the
+// parameters that locate their data aren't set. Exomiser 14 then starts anyway and only
+// fails during the analysis, after the whole pipeline has run up to it.
+def validateExomiserDataSources(sequencing_type) {
+    def analysis_file = exomiserAnalysisFile(sequencing_type)
+    def sources = exomiserPathogenicitySources(analysis_file)
+    def required = [
+        REMM: ['exomiser_remm_version', 'exomiser_remm_filename'],
+        CADD: ['exomiser_cadd_version', 'exomiser_cadd_snv_filename', 'exomiser_cadd_indel_filename'],
+    ]
+    def problems = required.findAll { source, _names -> source in sources }.collectMany { source, names ->
+        def unset = names.findAll { name -> !params[name] }
+        unset ? ["it lists ${source} in pathogenicitySources, but ${unset.join(' and ')} ${unset.size() == 1 ? "isn't" : "aren't"} set"] : []
+    }
+    if (problems) {
+        def analysis_param = sequencing_type == 'WES' ? 'exomiser_analysis_wes' : 'exomiser_analysis_wgs'
+        def message = ["Exomiser can't run the analysis file for the ${sequencing_type} families (${analysis_file}):"]
+        message += problems.collect { problem -> "  - ${problem}" }
+        message << "These parameters locate the scores in exomiser_data_dir (see docs/reference_data.md); without them, Exomiser fails partway through its analysis."
+        message << "Set them, or set ${analysis_param} to an analysis file without these sources."
+        error(message.join('\n'))
+    }
+}
+
 // Fails the run when the PED doesn't match the family VCF, before slivar misreads
 // the family:
 //   - every VCF sample needs a PED row under the same ID: slivar ignores a sample

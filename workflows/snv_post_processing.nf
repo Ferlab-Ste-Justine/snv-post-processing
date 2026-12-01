@@ -26,6 +26,8 @@ include { isExomiserToolIncluded  } from '../subworkflows/local/utils_nfcore_snv
 include { isVepToolIncluded       } from '../subworkflows/local/utils_nfcore_snv_post_processing_pipeline/utils'
 include { isToolIncluded          } from '../subworkflows/local/utils_nfcore_snv_post_processing_pipeline/utils'
 include { validatePedAgainstVcf   } from '../subworkflows/local/utils_nfcore_snv_post_processing_pipeline/utils'
+include { exomiserAnalysisFile    } from '../subworkflows/local/utils_nfcore_snv_post_processing_pipeline/utils'
+include { validateExomiserDataSources } from '../subworkflows/local/utils_nfcore_snv_post_processing_pipeline/utils'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -342,6 +344,16 @@ workflow SNV_POST_PROCESSING {
             ch_exomiser_input = params.step == 'annotation' ? ch_samplesheet : ch_output_from_splitMultiAllelics
         }
 
+        // Check the REMM/CADD parameters each analysis file needs now, from the samplesheet,
+        // rather than when exomiser fails on them after genotyping and VEP. Only for the
+        // sequencing types of the families exomiser will run on (those with a phenopacket).
+        ch_samplesheet
+            .map { row -> row[0] }
+            .filter { meta -> meta.familyPheno }
+            .map { meta -> meta.sequencingType }
+            .unique()
+            .map { sequencingType -> validateExomiserDataSources(sequencingType) }
+
         def remm_input = params.exomiser_remm_version
             ? [params.exomiser_remm_version, params.exomiser_remm_filename]
             : ["", ""]
@@ -362,7 +374,7 @@ workflow SNV_POST_PROCESSING {
                 vcf,
                 tbi,
                 file(meta.familyPheno),
-                meta.sequencingType == "WES" ? file(params.exomiser_analysis_wes) : file(params.exomiser_analysis_wgs)
+                exomiserAnalysisFile(meta.sequencingType)
             ]}
 
         EXOMISER(

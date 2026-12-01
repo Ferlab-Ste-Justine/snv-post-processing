@@ -428,7 +428,7 @@
                     "format": "file-path",
                     "default": "${projectDir}/assets/exomiser/default_exomiser_WGS_analysis.yml",
                     "pattern": "^\\S+\\.(yml|yaml|json){1}$",
-                    "description": "Path to the exomiser analysis file (.yml) to use for whole genome sequencing input",
+                    "description": "Path to the exomiser analysis file (.yml) to use for whole genome sequencing input. The default runs Genomiser: it keeps non-coding variants and scores them with REMM, so it needs `exomiser_remm_version` and `exomiser_remm_filename`.",
                     "exists": true
                 },
                 "exomiser_data_dir": {
@@ -463,11 +463,11 @@
                 },
                 "exomiser_remm_version": {
                     "type": "string",
-                    "description": "Version of remm data"
+                    "description": "Version of the REMM data (e.g., 0.3.1.post1). Required, with `exomiser_remm_filename`, when an analysis file that will run lists REMM, as the default WGS one does."
                 },
                 "exomiser_remm_filename": {
                     "type": "string",
-                    "description": "The filename of the exomiser REMM data file (e.g., ReMM.v0.3.1.post1.hg38.tsv.gz)",
+                    "description": "The filename of the exomiser REMM data file (e.g., ReMM.v0.3.1.post1.hg38.tsv.gz), in `<exomiser_data_dir>/remm/`. Required, with `exomiser_remm_version`, when an analysis file that will run lists REMM, as the default WGS one does.",
                     "format": "file-path",
                     "pattern": "^\\S+\\.tsv.gz$"
                 },

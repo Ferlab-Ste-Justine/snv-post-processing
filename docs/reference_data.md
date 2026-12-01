@@ -157,7 +157,7 @@ cadd/1.7/
 ```
 
 - _2402_hg19/_ and _2402_hg38/_: These folders contain data associated with the `hg19` and `hg38` genome assemblies, respectively. The number `2402` corresponds to the exomiser data version.
-- _remm/_: This folder is required only if REMM is used as a pathogenicity source in the exomiser analysis. In this case, additional parameters must be provided to specify the REMM data version (here `0.3.1.post1`) and the name of the .tsv.gz file to be used within this folder. See below.
+- _remm/_: This folder is required only if REMM is used as a pathogenicity source in the exomiser analysis, as in the default WGS analysis file. In this case, additional parameters must be provided to specify the REMM data version (here `0.3.1.post1`) and the name of the .tsv.gz file to be used within this folder. See below.
 - _cadd/_: This folder is required only if CADD is used as a pathogenicity source in the exomiser analysis. Here `1.7` is the CADD data version. As for REMM, additionnal parameters must be provided. See below.
 
 To prepare the exomiser data directory, follow the instructions in the [exomiser installation documentation](https://exomiser.readthedocs.io/en/latest/installation.html#linux-install)
@@ -187,8 +187,13 @@ Defaults analysis files are provided for each sequencing type in the assets fold
 - assets/exomiser/default_exomiser_WES_analysis.yml
 - assets/exomiser/default_exomiser_WGS_analysis.yml
 
-You can override these defaults and provide your own analysis file(s) via parameters `exomiser_analyis_wes` and `exomiser_analysis_wgs`.
-Note that the default analysis files do not include REMM or CADD pathogenicity sources.
+You can override these defaults and provide your own analysis file(s) via parameters `exomiser_analysis_wes` and `exomiser_analysis_wgs`.
+The two defaults differ in which variants they keep and how they score them:
+
+- WES (`default_exomiser_WES_analysis.yml`): the standard exome analysis. A `variantEffectFilter` removes non-coding variants (UTR, intronic, non-coding transcript, upstream/downstream, intergenic, regulatory), and pathogenicity comes from REVEL and MVP, which score missense variants.
+- WGS (`default_exomiser_WGS_analysis.yml`): Genomiser, the analysis of Exomiser's own genome preset. It keeps non-coding variants (its `regulatoryFeatureFilter` only removes intergenic and upstream variants more than 20 kb from a gene) and adds REMM to REVEL and MVP. REMM scores non-coding variants, which would otherwise have no pathogenicity score. Exomiser treats variants of 50 bp or more as structural variants, which REMM doesn't score. To keep a genome-sized analysis tractable, it first runs the phenotype prioritiser and drops genes whose phenotype score is under 0.501.
+
+Genomiser is not a separate tool: Exomiser runs it from the analysis file. It needs the REMM data, so set `exomiser_remm_version` and `exomiser_remm_filename` to run exomiser on WGS families with the default file. The pipeline checks this at launch: if an analysis file that will run lists REMM or CADD but the parameters that locate their data aren't set, it stops with a message naming them. Without the check, Exomiser would only fail partway through its analysis, after the rest of the pipeline has run. Only the sequencing types of families that have a phenopacket are checked, so WES-only runs don't need the REMM data. Neither default lists CADD; to use it, add `CADD` to `pathogenicitySources` in your own analysis file and set the three `exomiser_cadd_*` parameters.
 
 The exomiser analysis file format follows the `phenopacket` standard and is described in detail [here](https://exomiser.readthedocs.io/en/latest/advanced_analysis.html#analysis).
 There are typically multiple sections in the analysis file. To be compatible with the way we run the exomiser command, your
@@ -218,8 +223,8 @@ analysis file should contain only the `analysis` section.
 | `exomiser_cadd_version`               | _Optional_ | Version of the CADD data to be used by exomiser (e.g., `1.7`)                                                                                 |
 | `exomiser_cadd_indel_filename`        | _Optional_ | Filename of the exomiser CADD indel data file (e.g., `gnomad.genomes.r4.0.indel.tsv.gz`)                                                      |
 | `exomiser_cadd_snv_filename`          | _Optional_ | Filename of the exomiser CADD snv data file (e.g., `whole_genome_SNVs.tsv.gz`)                                                                |
-| `exomiser_remm_version`               | _Optional_ | Version of the REMM data to be used by exomiser (e.g., `0.3.1.post1`)                                                                         |
-| `exomiser_remm_filename`              | _Optional_ | Filename of the exomiser REMM data file (e.g., `ReMM.v0.3.1.post1.hg38.tsv.gz`)                                                               |
+| `exomiser_remm_version`               | _Optional_ | Version of the REMM data to be used by exomiser (e.g., `0.3.1.post1`). Required for WGS with the default analysis file (Genomiser)            |
+| `exomiser_remm_filename`              | _Optional_ | Filename of the exomiser REMM data file (e.g., `ReMM.v0.3.1.post1.hg38.tsv.gz`). Required for WGS with the default analysis file (Genomiser)  |
 | `exomiser_local_frequency_path`       | _Optional_ | Path to a custom frequency source file                                                                                                        |
 | `exomiser_local_frequency_index_path` | _Optional_ | Path to the tabix index of the local frequency file. Defaults to `<exomiser_local_frequency_path>.tbi` when omitted.                          |
 | `exomiser_analysis_wes`               | _Optional_ | Path to the exomiser analysis file for WES data, if different from the default                                                                |

@@ -217,6 +217,47 @@
             "nextflow": "24.10.5"
         }
     },
+    "genotype - exomiser, WES only needs neither REMM nor CADD data": {
+        "content": [
+            {
+                "BCFTOOLS_FILTER": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_NORM": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_PLUGINFIXPLOIDY": {
+                    "bcftools": "1.23.1"
+                },
+                "BCFTOOLS_VIEW": {
+                    "bcftools": 1.2
+                },
+                "COMBINEGVCFS": {
+                    "gatk4": "4.5.0.0"
+                },
+                "EXOMISER": {
+                    "exomiser": "14.0.0"
+                },
+                "GATK4_GENOTYPEGVCFS": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_VARIANTFILTRATION": {
+                    "gatk4": "4.5.0.0"
+                },
+                "SPLIT_MULTIALLELICS": {
+                    "bcftools": "1.20"
+                },
+                "Workflow": {
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
+                }
+            }
+        ],
+        "timestamp": "2026-12-01T16:52:55.290210992",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "24.10.5"
+        }
+    },
     "step inheritance": {
         "content": [
             {

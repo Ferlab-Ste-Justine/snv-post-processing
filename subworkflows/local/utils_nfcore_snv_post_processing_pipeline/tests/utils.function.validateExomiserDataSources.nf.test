@@ -1,0 +1,100 @@
+nextflow_function {
+
+    name "Test Subworkflow UTILS_NFCORE_SNV_POST_PROCESSING_PIPELINE validateExomiserDataSources function"
+    script "subworkflows/local/utils_nfcore_snv_post_processing_pipeline/utils.nf"
+    tag "local"
+
+    function "validateExomiserDataSources"
+
+    // The test profile sets every REMM and CADD parameter; each test unsets the ones it needs missing.
+    // Analysis files: the default WGS one lists REVEL, MVP, REMM; the default WES one REVEL, MVP;
+    // test_exomiser_analysis.yml REVEL, REMM, CADD.
+
+    test("Test Function validateExomiserDataSources - WGS default analysis with the REMM parameters passes") {
+        when {
+            params {
+                exomiser_analysis_wgs = "${projectDir}/assets/exomiser/default_exomiser_WGS_analysis.yml"
+                exomiser_cadd_version = null
+            }
+            function {
+                """
+                input[0] = "WGS"
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert function.success }
+            )
+        }
+    }
+
+    test("Test Function validateExomiserDataSources - WGS default analysis without the REMM parameters fails") {
+        when {
+            params {
+                exomiser_analysis_wgs  = "${projectDir}/assets/exomiser/default_exomiser_WGS_analysis.yml"
+                exomiser_remm_version  = null
+                exomiser_remm_filename = null
+            }
+            function {
+                """
+                input[0] = "WGS"
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert function.stdout.any { it.contains("Exomiser can't run the analysis file for the WGS families") } },
+                { assert function.stdout.any { it.contains("it lists REMM in pathogenicitySources, but exomiser_remm_version and exomiser_remm_filename aren't set") } },
+                { assert function.stdout.any { it.contains("or set exomiser_analysis_wgs to an analysis file without these sources") } }
+            )
+        }
+    }
+
+    test("Test Function validateExomiserDataSources - WES default analysis needs neither REMM nor CADD") {
+        when {
+            params {
+                exomiser_analysis_wes        = "${projectDir}/assets/exomiser/default_exomiser_WES_analysis.yml"
+                exomiser_remm_version        = null
+                exomiser_remm_filename       = null
+                exomiser_cadd_version        = null
+                exomiser_cadd_snv_filename   = null
+                exomiser_cadd_indel_filename = null
+            }
+            function {
+                """
+                input[0] = "WES"
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert function.success }
+            )
+        }
+    }
+
+    test("Test Function validateExomiserDataSources - each missing REMM and CADD parameter is named") {
+        when {
+            params {
+                exomiser_analysis_wes      = "${projectDir}/assets/exomiser/test_exomiser_analysis.yml"
+                exomiser_remm_filename     = null
+                exomiser_cadd_snv_filename = null
+            }
+            function {
+                """
+                input[0] = "WES"
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert function.stdout.any { it.contains("it lists REMM in pathogenicitySources, but exomiser_remm_filename isn't set") } },
+                { assert function.stdout.any { it.contains("it lists CADD in pathogenicitySources, but exomiser_cadd_snv_filename isn't set") } },
+                { assert function.stdout.any { it.contains("or set exomiser_analysis_wes to an analysis file without these sources") } }
+            )
+        }
+    }
+}

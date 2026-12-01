@@ -1,0 +1,57 @@
+nextflow_function {
+
+    name "Test Subworkflow UTILS_NFCORE_SNV_POST_PROCESSING_PIPELINE exomiserPathogenicitySources function"
+    script "subworkflows/local/utils_nfcore_snv_post_processing_pipeline/utils.nf"
+    tag "local"
+
+    function "exomiserPathogenicitySources"
+
+    test("Test Function exomiserPathogenicitySources - default WGS analysis (Genomiser) lists REMM") {
+        when {
+            function {
+                """
+                input[0] = file("\${projectDir}/assets/exomiser/default_exomiser_WGS_analysis.yml", checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == ["REVEL", "MVP", "REMM"] }
+            )
+        }
+    }
+
+    test("Test Function exomiserPathogenicitySources - default WES analysis lists neither REMM nor CADD") {
+        // Its frequencySources list has comment lines inside the brackets, which the parser must skip.
+        when {
+            function {
+                """
+                input[0] = file("\${projectDir}/assets/exomiser/default_exomiser_WES_analysis.yml", checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == ["REVEL", "MVP"] }
+            )
+        }
+    }
+
+    test("Test Function exomiserPathogenicitySources - test analysis lists REMM and CADD") {
+        when {
+            function {
+                """
+                input[0] = file("\${projectDir}/assets/exomiser/test_exomiser_analysis.yml", checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == ["REVEL", "REMM", "CADD"] }
+            )
+        }
+    }
+}
