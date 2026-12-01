@@ -5,6 +5,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### `Added`
+
+- [#125](https://github.com/Ferlab-Ste-Justine/snv-post-processing/pull/125) BIOINFO-259: The pipeline now checks at launch that the analysis files Exomiser will run have the data they ask for: if one lists `REMM` or `CADD` in `pathogenicitySources` but an `exomiser_remm_*` or `exomiser_cadd_*` parameter that locates the data isn't set, the run stops with a message naming them. Before, Exomiser 14 started anyway and failed partway through its analysis, after genotyping and VEP. Only the sequencing types of families that have a phenopacket are checked. See `validateExomiserDataSources()` in `subworkflows/local/utils_nfcore_snv_post_processing_pipeline/utils.nf`, with nf-tests, and two new routes in `tests/stub.nf.test`.
+
+### `Changed`
+
+- [#125](https://github.com/Ferlab-Ste-Justine/snv-post-processing/pull/125) **Breaking:** BIOINFO-259: The default WGS exomiser analysis (`assets/exomiser/default_exomiser_WGS_analysis.yml`) now runs Genomiser: `REMM` is added to its `pathogenicitySources` (`[REVEL, MVP, REMM]`), as in Exomiser's own genome preset. The file already kept non-coding variants, but they had no pathogenicity score; REMM now scores them (variants of 50 bp or more excepted, which Exomiser treats as structural). Its filters and steps are unchanged, and so is the WES default. Running exomiser on WGS families with the default file now needs `exomiser_remm_version` and `exomiser_remm_filename`; set them, or set `exomiser_analysis_wgs` to an analysis file without REMM. Deployments that set `exomiser_analysis_wgs` to their own copy of the file don't get the change: add `REMM` to that copy, or drop the parameter to use the default.
+
 ## [v4.0.0 - 2026-11-30]
 
 ### `Added`

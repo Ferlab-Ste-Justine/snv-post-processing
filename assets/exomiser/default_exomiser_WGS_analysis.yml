@@ -1,6 +1,11 @@
-## Exomiser genome analysis template.
+## Exomiser genome analysis template (Genomiser).
 # These are all the possible options for running exomiser. Use this as a template for
 # your own set-up.
+# Genomiser is not a separate tool: it is this genome analysis, the same as Exomiser's
+# own genome preset. It keeps non-coding variants (no variantEffectFilter; the
+# regulatoryFeatureFilter only drops intergenic and upstream variants more than 20 kb
+# from a gene), scores them with REMM, and first drops the genes whose phenotype match
+# is poor, which keeps a genome-sized analysis tractable.
 ---
 analysisMode: PASS_ONLY
 inheritanceModes:
@@ -38,7 +43,10 @@ frequencySources: [
 # REMM is trained on non-coding regulatory regions
 # *WARNING* if you enable CADD or REMM ensure that you have downloaded and installed the CADD/REMM tabix files
 # and updated their location in the application.properties. Exomiser will not run without this.
-pathogenicitySources: [REVEL, MVP]
+# REMM scores non-coding variants only (Exomiser doesn't look it up for coding ones).
+# It needs the exomiser_remm_version and exomiser_remm_filename parameters; the
+# pipeline stops at launch if a WGS family would run this file without them.
+pathogenicitySources: [REVEL, MVP, REMM]
 # this is the recommended order for a genome-sized analysis.
 steps: [
     hiPhivePrioritiser: {},

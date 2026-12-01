@@ -174,6 +174,68 @@ nextflow_pipeline {
         }
     }
 
+    test("genotype - exomiser, WGS default analysis without REMM data fails at launch") {
+
+        // The default WGS analysis (Genomiser) lists REMM. Without the parameters that locate
+        // its data, the run stops before exomiser, instead of exomiser failing at the end.
+        when {
+            params {
+                outdir                 = "$outputDir"
+                tools                  = "exomiser"
+                exomiser_analysis_wes  = "${projectDir}/assets/exomiser/default_exomiser_WES_analysis.yml"
+                exomiser_analysis_wgs  = "${projectDir}/assets/exomiser/default_exomiser_WGS_analysis.yml"
+                exomiser_remm_version  = null
+                exomiser_remm_filename = null
+            }
+        }
+
+        then {
+            def tasksPerProcess = workflow.trace.tasks().collect { it.name.replaceAll(/ \(.*\)$/, '').tokenize(':')[-1] }.countBy { it }
+            assertAll(
+                { assert workflow.failed },
+                { assert !tasksPerProcess.containsKey('EXOMISER') },
+                { assert path("${metaDir}/nextflow.log").text.contains("it lists REMM in pathogenicitySources, but exomiser_remm_version and exomiser_remm_filename aren't set") }
+            )
+        }
+    }
+
+    test("genotype - exomiser, WES only needs neither REMM nor CADD data") {
+
+        // The check only covers the analysis files that will run: with no WGS family, the
+        // default WGS analysis's REMM doesn't matter, and the default WES analysis lists
+        // neither REMM nor CADD.
+        when {
+            params {
+                outdir                       = "$outputDir"
+                input                        = "${projectDir}/tests/stub/wes_only.csv"
+                tools                        = "exomiser"
+                exomiser_analysis_wes        = "${projectDir}/assets/exomiser/default_exomiser_WES_analysis.yml"
+                exomiser_analysis_wgs        = "${projectDir}/assets/exomiser/default_exomiser_WGS_analysis.yml"
+                exomiser_remm_version        = null
+                exomiser_remm_filename       = null
+                exomiser_cadd_version        = null
+                exomiser_cadd_snv_filename   = null
+                exomiser_cadd_indel_filename = null
+            }
+        }
+
+        then {
+            def tasksPerProcess = workflow.trace.tasks().collect { it.name.replaceAll(/ \(.*\)$/, '').tokenize(':')[-1] }.countBy { it }
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(removeNextflowVersion("$outputDir/pipeline_info/snv-post-processing_software_mqc_versions.yml")).match() },
+                { assert tasksPerProcess == [
+                    writemeta: 1,
+                    BCFTOOLS_VIEW: 3, BCFTOOLS_FILTER: 3, BCFTOOLS_NORM: 3,
+                    COMBINEGVCFS: 1, GATK4_GENOTYPEGVCFS: 2,
+                    GATK4_VARIANTFILTRATION: 2,
+                    SPLIT_MULTIALLELICS: 2, BCFTOOLS_PLUGINFIXPLOIDY: 2,
+                    EXOMISER: 1
+                ] }
+            )
+        }
+    }
+
     test("genotype - WES only, download VEP cache") {
 
         // No WGS family: the VQSR branch gets no input and must not run. Also covers

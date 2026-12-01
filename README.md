@@ -34,7 +34,7 @@ The pipeline can be started from different entry points depending on your needs:
 6. Normalize with bcftools
 7. Optionnally annotate variants with [Variant effect predictor (VEP)](https://useast.ensembl.org/info/docs/tools/vep/index.html) and download reference cache (if not provided)
 8. Optionnally tag variants by mode of inheritance and identify compound heterozygotes with [slivar](https://github.com/brentp/slivar) when VEP is run and a family PED file is provided
-9. Optionnally integrate phenotype data to annotate, filter and prioritise variants likely to be disease-causing with [exomiser](https://www.sanger.ac.uk/tool/exomiser/)
+9. Optionnally integrate phenotype data to annotate, filter and prioritise variants likely to be disease-causing with [exomiser](https://www.sanger.ac.uk/tool/exomiser/). WGS families get Exomiser's genome analysis (Genomiser), which also scores non-coding variants with REMM
 
 ### Workflow subway schema
 
