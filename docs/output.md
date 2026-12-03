@@ -118,6 +118,15 @@ Note that, if vep is not specified in the `tools` parameter, the vep step will n
 By default, VEP output is saved in the `ensemblvep` subfolder within the main output directory. To save the output to a different location, use the `vep_outdir` parameter.
 In this case, the .vcf.gz and .vcf.gz.tbi files will be saved at the root of the specified location.
 
+### vep-rs (development only): vep_rs
+
+With `vep_rs` set, the `vep_rs` subdirectory holds the vep-rs annotation of the same input, for comparison with Ensembl VEP's (see [docs/usage.md](usage.md#vep-rs-development-only)):
+
+- `variants.<FAMILY_ID>.snv.vep_rs.vcf.gz` and its `.tbi`;
+- `variants.<FAMILY_ID>.snv.vep_rs.vcf.gz_warnings.txt`, when vep-rs wrote warnings.
+
+It is always under the main output directory, even with `vep_outdir`, and no CSV manifest lists it.
+
 ## Slivar Step: slivar
 
 The `slivar` subdirectory contains the output of the slivar inheritance subworkflow, which runs per family after VEP when slivar is enabled and a `familyPed` is provided in the samplesheet.

@@ -316,6 +316,15 @@ def validateInputParameters() {
     if (params.step == 'inheritance' && !isToolIncluded('slivar')) {
         log.warn "Step is inheritance but Slivar is not included in tools. Running Slivar by default."
     }
+    if (params.vep_rs) {
+        // vep-rs (development only) runs beside Ensembl VEP, so only where VEP runs.
+        def vep_runs = (params.step in ['genotype', 'normalize'] && isVepToolIncluded()) || params.step == 'annotation'
+        if (!vep_runs) {
+            log.warn "The 'vep_rs' parameter is set, but Ensembl VEP doesn't run (add vep to tools, or use --step annotation): vep-rs, which runs beside it, won't run either."
+        } else if (!params.vep_rs_cache) {
+            error("The 'vep_rs' parameter needs 'vep_rs_cache', the root of the vep-rs JSON cache: vep-rs can't read Ensembl VEP's cache. Convert it with scripts/build_vep_rs_cache.sh (see docs/reference_data.md).")
+        }
+    }
     genomeExistsError()
 }
 

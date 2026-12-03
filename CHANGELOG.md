@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- [#126](https://github.com/Ferlab-Ste-Justine/snv-post-processing/pull/126) BIOINFO-263: Development only: with the new hidden `vep_rs` parameter, the pipeline also annotates with [vep-rs](https://github.com/natera-open-source/vep-rs), a Rust reimplementation of Ensembl VEP, beside Ensembl VEP, on the same input and with the same options (now shared in one `withName: 'ENSEMBLVEP_VEP|VEP_RS'` block of `conf/modules.config`). Its output goes to `<outdir>/vep_rs/` and nothing downstream reads it, so results don't change. It needs a JSON cache, `vep_rs_cache`, converted from Ensembl VEP's with the new `scripts/build_vep_rs_cache.sh`; the run stops at launch without it. The new `scripts/compare_vep_outputs.py` compares the two VCFs' CSQ annotations. See `modules/local/vep_rs`, docs/usage.md, and two new routes in `tests/stub.nf.test`.
+
 - [#125](https://github.com/Ferlab-Ste-Justine/snv-post-processing/pull/125) BIOINFO-259: The pipeline now checks at launch that the analysis files Exomiser will run have the data they ask for: if one lists `REMM` or `CADD` in `pathogenicitySources` but an `exomiser_remm_*` or `exomiser_cadd_*` parameter that locates the data isn't set, the run stops with a message naming them. Before, Exomiser 14 started anyway and failed partway through its analysis, after genotyping and VEP. Only the sequencing types of families that have a phenopacket are checked. See `validateExomiserDataSources()` in `subworkflows/local/utils_nfcore_snv_post_processing_pipeline/utils.nf`, with nf-tests, and two new routes in `tests/stub.nf.test`.
 
 ### `Changed`
