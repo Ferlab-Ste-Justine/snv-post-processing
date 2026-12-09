@@ -1,0 +1,88 @@
+name: vep_rs
+description: |
+  Annotate a VCF with vep-rs, a Rust reimplementation of Ensembl VEP, from a JSON cache.
+  Development only: the pipeline runs it beside Ensembl VEP when `vep_rs` is set, with the same
+  options, so the two outputs can be compared. Nothing downstream reads its output.
+keywords:
+  - annotation
+  - vep
+  - vcf
+tools:
+  - vep-rs:
+      description: |
+        Fast Ensembl VEP in Rust: reimplements the Variant Effect Predictor with the same flags
+        and output formats.
+      homepage: https://github.com/natera-open-source/vep-rs
+      documentation: https://github.com/natera-open-source/vep-rs/tree/main/docs
+      licence: ["Apache-2.0"]
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'fam1' ]
+    - vcf:
+        type: file
+        description: VCF to annotate
+        pattern: "*.vcf.gz"
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'reference' ]
+    - fasta:
+        type: file
+        description: Reference FASTA, needed for HGVS
+        pattern: "*.{fa,fasta}"
+    - fai:
+        type: file
+        description: Index of the reference FASTA
+        pattern: "*.fai"
+  - genome:
+      type: string
+      description: Assembly, as in the cache directory name (e.g. GRCh38)
+  - species:
+      type: string
+      description: Species, without a _merged/_refseq suffix (e.g. homo_sapiens)
+  - cache_version:
+      type: integer
+      description: Cache version (e.g. 114)
+  - cache:
+      type: directory
+      description: |
+        JSON cache root, holding <species>[_merged|_refseq]/<cache_version>_<genome>/
+        (see scripts/build_vep_rs_cache.sh)
+output:
+  - vcf:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.vcf.gz":
+          type: file
+          description: Annotated VCF
+          pattern: "*.vcf.gz"
+  - tbi:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.vcf.gz.tbi":
+          type: file
+          description: Tabix index of the annotated VCF
+          pattern: "*.vcf.gz.tbi"
+  - warnings:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*_warnings.txt":
+          type: file
+          description: Warnings vep-rs wrote, when it wrote any
+          pattern: "*_warnings.txt"
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+authors:
+  - "@jtremblay"
+maintainers:
+  - "@jtremblay"

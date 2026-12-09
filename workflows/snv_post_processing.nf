@@ -14,6 +14,7 @@ include { BCFTOOLS_PLUGINFIXPLOIDY } from '../modules/nf-core/bcftools/pluginfix
 include { EXOMISER                } from '../modules/local/exomiser'
 include { SPLIT_MULTIALLELICS     } from '../modules/local/split_multiallelics/main'
 include { VCF_ANNOTATE_ENSEMBLVEP } from '../subworkflows/nf-core/vcf_annotate_ensemblvep/main'
+include { VEP_RS                  } from '../modules/local/vep_rs/main'
 include { COMBINEGVCFS            } from '../modules/local/combine_gvcfs'
 include { GATK4_GENOTYPEGVCFS     } from '../modules/nf-core/gatk4/genotypegvcfs'
 include { GATK4_VARIANTFILTRATION } from '../modules/nf-core/gatk4/variantfiltration'
@@ -297,6 +298,21 @@ workflow SNV_POST_PROCESSING {
         ch_output_from_vep = VCF_ANNOTATE_ENSEMBLVEP.out.vcf_tbi
 
         CHANNEL_CREATE_CSV_VEP(ch_output_from_vep, "ensemblvep", params.outdir, params.vep_outdir ?: [])
+
+        // Development only (BIOINFO-263): vep-rs on the same input, with the same options
+        // (conf/modules.config). A dead end: slivar, exomiser and the CSV manifests keep reading
+        // Ensembl VEP's output. Compare the two with scripts/compare_vep_outputs.py.
+        if (params.vep_rs) {
+            VEP_RS(
+                vcf_for_vep.map{ meta, vcf, _tbi -> [meta, vcf] },
+                [[id: 'reference'], pathReferenceGenomeFasta, pathReferenceGenomeFai],
+                params.vep_genome,
+                vep_species,
+                params.vep_cache_version,
+                file(params.vep_rs_cache)
+            )
+            ch_versions = ch_versions.mix(VEP_RS.out.versions)
+        }
     }
 
     if (isToolIncluded('slivar') || params.step == 'inheritance') {

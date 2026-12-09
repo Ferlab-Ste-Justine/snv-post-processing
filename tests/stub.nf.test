@@ -120,6 +120,64 @@ nextflow_pipeline {
         }
     }
 
+    test("genotype - all tools, vep_rs beside VEP") {
+
+        // vep-rs (development only, BIOINFO-263) runs once per VEP task, on the same input.
+        // Its output is a dead end: slivar and exomiser still read VEP's output (task counts and
+        // log message as in "genotype - all tools"), and the CSV manifest lists only VEP's VCFs.
+        // The stub reads no cache, so the VEP cache directory stands in for the JSON one.
+        when {
+            params {
+                outdir       = "$outputDir"
+                vep_rs       = true
+                vep_rs_cache = "${projectDir}/data-test/reference/annotation/.vep"
+            }
+        }
+
+        then {
+            def tasksPerProcess = workflow.trace.tasks().collect { it.name.replaceAll(/ \(.*\)$/, '').tokenize(':')[-1] }.countBy { it }
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(removeNextflowVersion("$outputDir/pipeline_info/snv-post-processing_software_mqc_versions.yml")).match() },
+                { assert tasksPerProcess == [
+                    writemeta: 1,
+                    BCFTOOLS_VIEW: 7, BCFTOOLS_FILTER: 7, BCFTOOLS_NORM: 7,
+                    COMBINEGVCFS: 2, GATK4_GENOTYPEGVCFS: 4,
+                    GATK4_VARIANTRECALIBRATOR_SNP: 2, GATK4_APPLYVQSR_SNP: 2,
+                    GATK4_VARIANTRECALIBRATOR_INDEL: 2, GATK4_APPLYVQSR_INDEL: 2,
+                    GATK4_VARIANTFILTRATION: 2,
+                    SPLIT_MULTIALLELICS: 4, BCFTOOLS_PLUGINFIXPLOIDY: 4,
+                    ENSEMBLVEP_VEP: 4, VEP_RS: 4,
+                    SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3,
+                    EXOMISER: 2
+                ] },
+                { assert path("${metaDir}/nextflow.log").text.contains("Running the exomiser analysis using the vep annotated vcf file as input") },
+                { assert file("$outputDir/vep_rs").list().findAll { it.endsWith('.snv.vep_rs.vcf.gz') }.size() == 4 },
+                { assert !path("$outputDir/csv/ensemblvep.csv").text.contains("vep_rs") }
+            )
+        }
+    }
+
+    test("genotype - vep_rs without vep_rs_cache fails at launch") {
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                tools        = "vep"
+                vep_rs       = true
+                vep_rs_cache = null
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().isEmpty() },
+                { assert path("${metaDir}/nextflow.log").text.contains("The 'vep_rs' parameter needs 'vep_rs_cache'") }
+            )
+        }
+    }
+
     test("genotype - exomiser only") {
 
         when {

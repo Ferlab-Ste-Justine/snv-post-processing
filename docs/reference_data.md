@@ -104,6 +104,20 @@ To obtain a cache manually, follow the [VEP installation procedure](https://gith
 
 The container used for downloading is a conda-based VEP image (`quay.io/biocontainers/ensembl-vep:114.2--pl5321h2a3209d_1`).
 
+### vep-rs JSON cache (development only)
+
+vep-rs (`vep_rs`, see [docs/usage.md](usage.md#vep-rs-development-only)) reads its own JSON cache, not Ensembl VEP's Storable cache, and its own cache builder can't make a merged (Ensembl + RefSeq) cache. `scripts/build_vep_rs_cache.sh` converts the Ensembl VEP cache we already have, so both tools see the same transcripts:
+
+```bash
+scripts/build_vep_rs_cache.sh <vep_cache>/homo_sapiens_merged/114_GRCh38 <vep_rs_cache> [work_dir]
+```
+
+- It writes `<vep_rs_cache>/homo_sapiens_merged/114_GRCh38/`: pass `--vep_rs_cache <vep_rs_cache>`. Run it once per cache flavor you use (Ensembl, `_merged`, `_refseq`).
+- It builds vep-rs's converter (`tools/vep-storable-to-json`) in a Rust container, since the vep-rs image doesn't ship it. It needs Docker and git, and keeps the build (about 2 GB) in `work_dir`, by default `<vep_rs_cache>/.build`.
+- It leaves out the variation files: they are 24 of the 28 GB of the merged 114 GRCh38 cache, and only VEP's `--check_existing` reads them, which the pipeline doesn't pass.
+- It adds the `CHECKSUMS.sha256` manifest the converter doesn't write, so vep-rs checks every cache file it reads.
+- The merged 114 GRCh38 cache converts in about a minute, to 13 GB.
+
 ## Slivar reference data
 
 The slivar inheritance step uses [gnotate](https://github.com/brentp/slivar#gnotation-files) zip files to annotate variants with population-frequency information (gnomAD popmax allele frequency, gnomAD homozygous-alt count, TOPMed allele frequency). These annotations drive the rare-variant and inheritance filters applied by `slivar expr`.
