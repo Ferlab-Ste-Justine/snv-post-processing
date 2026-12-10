@@ -125,18 +125,15 @@ nextflow_pipeline {
         }
     }
 
-    test("genotype - all tools, vep_rs beside VEP") {
+    test("genotype - all tools, annotation_method vep_rs") {
 
-        // vep-rs (development only, BIOINFO-263) runs once per VEP task, on the same input.
-        // Its output is a dead end: slivar and exomiser still read VEP's output (task counts and
-        // log message as in "genotype - all tools"), and the CSV manifest lists only VEP's VCFs.
-        // The stub reads no cache, so the VEP cache directory stands in for the JSON one.
+        // BIOINFO-265: vep-rs runs in place of Ensembl VEP, from conf/test.config's vep_rs_cache,
+        // and is published under VEP's names, so slivar, exomiser and the CSV manifest read it.
         when {
             params {
-                outdir       = "$outputDir"
+                outdir            = "$outputDir"
                 genotyping_method = "gatk"
-                vep_rs       = true
-                vep_rs_cache = "${projectDir}/data-test/reference/annotation/.vep"
+                annotation_method = "vep_rs"
             }
         }
 
@@ -153,25 +150,25 @@ nextflow_pipeline {
                     GATK4_VARIANTRECALIBRATOR_INDEL: 2, GATK4_APPLYVQSR_INDEL: 2,
                     GATK4_VARIANTFILTRATION: 2,
                     SPLIT_MULTIALLELICS: 4,
-                    ENSEMBLVEP_VEP: 4, VEP_RS: 4,
+                    VEP_RS: 4,
                     BCFTOOLS_PLUGINFIXPLOIDY: 3, SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 3,
                     EXOMISER: 2
                 ] },
                 { assert path("${metaDir}/nextflow.log").text.contains("Running the exomiser analysis using the vep annotated vcf file as input") },
-                { assert file("$outputDir/vep_rs").list().findAll { it.endsWith('.snv.vep_rs.vcf.gz') }.size() == 4 },
-                { assert !path("$outputDir/csv/ensemblvep.csv").text.contains("vep_rs") }
+                { assert file("$outputDir/ensemblvep").list().findAll { it.endsWith('.snv.vep.vcf.gz') }.size() == 4 },
+                { assert path("$outputDir/csv/ensemblvep.csv").readLines().size() == 5 }
             )
         }
     }
 
-    test("genotype - vep_rs without vep_rs_cache fails at launch") {
+    test("genotype - annotation_method vep_rs without vep_rs_cache fails at launch") {
 
         when {
             params {
-                outdir       = "$outputDir"
-                tools        = "vep"
-                vep_rs       = true
-                vep_rs_cache = null
+                outdir            = "$outputDir"
+                tools             = "vep"
+                annotation_method = "vep_rs"
+                vep_rs_cache      = null
             }
         }
 
@@ -179,7 +176,7 @@ nextflow_pipeline {
             assertAll(
                 { assert workflow.failed },
                 { assert workflow.trace.tasks().isEmpty() },
-                { assert path("${metaDir}/nextflow.log").text.contains("The 'vep_rs' parameter needs 'vep_rs_cache'") }
+                { assert path("${metaDir}/nextflow.log").text.contains("annotation_method 'vep_rs' needs 'vep_rs_cache'") }
             )
         }
     }

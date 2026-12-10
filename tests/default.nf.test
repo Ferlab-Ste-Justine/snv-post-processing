@@ -91,6 +91,38 @@ nextflow_pipeline {
         }
     }
 
+    test("-profile test - vep_rs") {
+
+        // annotation_method 'vep_rs' (BIOINFO-265): vep-rs annotates, from conf/test.config's
+        // vep_rs_cache, and slivar and exomiser read its output, published under VEP's names.
+        when {
+            params {
+                outdir            = "$outputDir"
+                annotation_method = "vep_rs"
+            }
+        }
+
+        then {
+            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            def vcfRecords = vcfRecordsMd5(params.outdir).findAll { name, md5 -> !name.startsWith('exomiser/') }
+            def vepVcfs = getAllFilesFromDir(params.outdir, relative: false, includeDir: false)
+                .findAll { it.toString().endsWith(".vcf.gz") && it.toString().contains("/ensemblvep/") }
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(
+                    workflow.trace.succeeded().size(),
+                    stable_name,
+                    vcfRecords,
+                    removeNextflowVersion("$outputDir/pipeline_info/snv-post-processing_software_mqc_versions.yml")
+                ).match() },
+                // vep-rs wrote them: it adds a ##vep-rs header line that Ensembl VEP doesn't.
+                { assert !vepVcfs.isEmpty() && vepVcfs.every { vcf ->
+                    path(vcf.toString()).linesGzip.takeWhile { line -> line.startsWith("#") }.any { line -> line.startsWith("##vep-rs=") }
+                } }
+            )
+        }
+    }
+
     test("-profile test - vep merged cache") {
 
         // Regression test for BIOINFO-220: VEP annotation was looking in the wrong

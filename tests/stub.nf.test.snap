@@ -148,82 +148,6 @@
             "nextflow": "24.10.5"
         }
     },
-    "genotype - all tools, vep_rs beside VEP": {
-        "content": [
-            {
-                "BCFTOOLS_ANNOTATE": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_FILTER": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_NORM": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
-                },
-                "BCFTOOLS_VIEW": {
-                    "bcftools": 1.2
-                },
-                "COMBINEGVCFS": {
-                    "gatk4": "4.5.0.0"
-                },
-                "ENSEMBLVEP_VEP": {
-                    "ensemblvep": 114.2,
-                    "perl-math-cdf": 0.1,
-                    "tabix": 1.9
-                },
-                "EXOMISER": {
-                    "exomiser": "14.0.0"
-                },
-                "GATK4_APPLYVQSR_INDEL": {
-                    "gatk4": "4.5.0.0"
-                },
-                "GATK4_APPLYVQSR_SNP": {
-                    "gatk4": "4.5.0.0"
-                },
-                "GATK4_GENOTYPEGVCFS": {
-                    "gatk4": "4.5.0.0"
-                },
-                "GATK4_VARIANTFILTRATION": {
-                    "gatk4": "4.5.0.0"
-                },
-                "GATK4_VARIANTRECALIBRATOR_INDEL": {
-                    "gatk4": "4.5.0.0"
-                },
-                "GATK4_VARIANTRECALIBRATOR_SNP": {
-                    "gatk4": "4.5.0.0"
-                },
-                "SLIVAR_COMPOUNDHETS": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
-                },
-                "SLIVAR_EXPR": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
-                },
-                "SPLIT_MULTIALLELICS": {
-                    "bcftools": "1.20"
-                },
-                "VEP_RS": {
-                    "tabix": "1.21",
-                    "vep-rs": "1.1.0"
-                },
-                "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
-                }
-            }
-        ],
-        "timestamp": "2026-12-03T16:41:38.022171571",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "24.10.5"
-        }
-    },
     "step inheritance": {
         "content": [
             {
@@ -602,6 +526,77 @@
             }
         ],
         "timestamp": "2026-12-01T16:52:55.290210992",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "24.10.5"
+        }
+    },
+    "genotype - all tools, annotation_method vep_rs": {
+        "content": [
+            {
+                "BCFTOOLS_ANNOTATE": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_FILTER": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_NORM": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_PLUGINFIXPLOIDY": {
+                    "bcftools": "1.23.1"
+                },
+                "BCFTOOLS_VIEW": {
+                    "bcftools": 1.2
+                },
+                "COMBINEGVCFS": {
+                    "gatk4": "4.5.0.0"
+                },
+                "EXOMISER": {
+                    "exomiser": "14.0.0"
+                },
+                "GATK4_APPLYVQSR_INDEL": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_APPLYVQSR_SNP": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_GENOTYPEGVCFS": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_VARIANTFILTRATION": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_VARIANTRECALIBRATOR_INDEL": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_VARIANTRECALIBRATOR_SNP": {
+                    "gatk4": "4.5.0.0"
+                },
+                "SLIVAR_COMPOUNDHETS": {
+                    "bcftools": 1.13,
+                    "slivar": "0.3.1"
+                },
+                "SLIVAR_EXPR": {
+                    "bcftools": 1.13,
+                    "slivar": "0.3.1"
+                },
+                "SPLIT_MULTIALLELICS": {
+                    "bcftools": "1.20"
+                },
+                "VEP_RS": {
+                    "tabix": "1.21",
+                    "vep-rs": "1.1.0"
+                },
+                "Workflow": {
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
+                }
+            }
+        ],
+        "timestamp": "2026-12-10T14:12:58.458136224",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"

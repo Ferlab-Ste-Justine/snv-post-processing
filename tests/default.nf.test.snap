@@ -438,5 +438,159 @@
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"
         }
+    },
+    "-profile test - vep_rs": {
+        "content": [
+            37,
+            [
+                "bcftools",
+                "bcftools/family1.NA19238.standardized.g.vcf.gz",
+                "bcftools/family1.NA19238.standardized.g.vcf.gz.tbi",
+                "bcftools/family1.NA19239.standardized.g.vcf.gz",
+                "bcftools/family1.NA19239.standardized.g.vcf.gz.tbi",
+                "bcftools/family1.NA19240.standardized.g.vcf.gz",
+                "bcftools/family1.NA19240.standardized.g.vcf.gz.tbi",
+                "bcftools/family1.merged.vcf.gz",
+                "bcftools/family1.merged.vcf.gz.tbi",
+                "bcftools/family2.NA19240.standardized.g.vcf.gz",
+                "bcftools/family2.NA19240.standardized.g.vcf.gz.tbi",
+                "bcftools/family2.merged.vcf.gz",
+                "bcftools/family2.merged.vcf.gz.tbi",
+                "bcftools/family3.NA19238.standardized.g.vcf.gz",
+                "bcftools/family3.NA19238.standardized.g.vcf.gz.tbi",
+                "bcftools/family3.NA19240.standardized.g.vcf.gz",
+                "bcftools/family3.NA19240.standardized.g.vcf.gz.tbi",
+                "bcftools/family3.merged.vcf.gz",
+                "bcftools/family3.merged.vcf.gz.tbi",
+                "bcftools/family4.NA21118.standardized.g.vcf.gz",
+                "bcftools/family4.NA21118.standardized.g.vcf.gz.tbi",
+                "bcftools/family4.merged.vcf.gz",
+                "bcftools/family4.merged.vcf.gz.tbi",
+                "bcftools/variants.family1.snv.vep.diploid.vcf.gz",
+                "bcftools/variants.family1.snv.vep.diploid.vcf.gz.tbi",
+                "bcftools/variants.family1.snv.vep.slivar.diploid.vcf.gz",
+                "bcftools/variants.family1.snv.vep.slivar.diploid.vcf.gz.tbi",
+                "bcftools/variants.family2.snv.vep.diploid.vcf.gz",
+                "bcftools/variants.family2.snv.vep.diploid.vcf.gz.tbi",
+                "bcftools/variants.family2.snv.vep.slivar.diploid.vcf.gz",
+                "bcftools/variants.family2.snv.vep.slivar.diploid.vcf.gz.tbi",
+                "bcftools/variants.family3.snv.vep.diploid.vcf.gz",
+                "bcftools/variants.family3.snv.vep.diploid.vcf.gz.tbi",
+                "bcftools/variants.family3.snv.vep.slivar.diploid.vcf.gz",
+                "bcftools/variants.family3.snv.vep.slivar.diploid.vcf.gz.tbi",
+                "csv",
+                "csv/ensemblvep.csv",
+                "csv/exomiser.csv",
+                "ensemblvep",
+                "ensemblvep/variants.family1.snv.vep.vcf.gz",
+                "ensemblvep/variants.family1.snv.vep.vcf.gz.tbi",
+                "ensemblvep/variants.family2.snv.vep.vcf.gz",
+                "ensemblvep/variants.family2.snv.vep.vcf.gz.tbi",
+                "ensemblvep/variants.family3.snv.vep.vcf.gz",
+                "ensemblvep/variants.family3.snv.vep.vcf.gz.tbi",
+                "ensemblvep/variants.family4.snv.vep.vcf.gz",
+                "ensemblvep/variants.family4.snv.vep.vcf.gz.tbi",
+                "exomiser",
+                "exomiser/family1.exomiser.genes.tsv",
+                "exomiser/family1.exomiser.html",
+                "exomiser/family1.exomiser.json",
+                "exomiser/family1.exomiser.variants.tsv",
+                "exomiser/family1.exomiser.vcf.gz",
+                "exomiser/family1.exomiser.vcf.gz.tbi",
+                "exomiser/family3.exomiser.genes.tsv",
+                "exomiser/family3.exomiser.html",
+                "exomiser/family3.exomiser.json",
+                "exomiser/family3.exomiser.variants.tsv",
+                "exomiser/family3.exomiser.vcf.gz",
+                "exomiser/family3.exomiser.vcf.gz.tbi",
+                "pipeline_info",
+                "pipeline_info/configs",
+                "pipeline_info/configs/nextflow.config",
+                "pipeline_info/nextflow.log",
+                "pipeline_info/snv-post-processing_software_mqc_versions.yml",
+                "slivar",
+                "slivar/family1.ch.slivar.summary.txt",
+                "slivar/family1.expr.slivar.summary.txt",
+                "slivar/family2.ch.slivar.summary.txt",
+                "slivar/family2.expr.slivar.summary.txt",
+                "slivar/family3.ch.slivar.summary.txt",
+                "slivar/family3.expr.slivar.summary.txt",
+                "slivar/variants.family1.snv.vep.slivar.vcf.gz",
+                "slivar/variants.family1.snv.vep.slivar.vcf.gz.tbi",
+                "slivar/variants.family2.snv.vep.slivar.vcf.gz",
+                "slivar/variants.family2.snv.vep.slivar.vcf.gz.tbi",
+                "slivar/variants.family3.snv.vep.slivar.vcf.gz",
+                "slivar/variants.family3.snv.vep.slivar.vcf.gz.tbi"
+            ],
+            {
+                "bcftools/family1.NA19238.standardized.g.vcf.gz": "7027475413fc6dd89bb1e88bde8c1bf3",
+                "bcftools/family1.NA19239.standardized.g.vcf.gz": "d42060f1d30fc4758f731bd31f05e987",
+                "bcftools/family1.NA19240.standardized.g.vcf.gz": "d19dfe39f20a9990a0c00c282fd67bb7",
+                "bcftools/family1.merged.vcf.gz": "06bb5ebd616277bd5a88e9c0c92e2da6",
+                "bcftools/family2.NA19240.standardized.g.vcf.gz": "d19dfe39f20a9990a0c00c282fd67bb7",
+                "bcftools/family2.merged.vcf.gz": "fb281370b0b1b8ee7fa17d25da3fb5b7",
+                "bcftools/family3.NA19238.standardized.g.vcf.gz": "7027475413fc6dd89bb1e88bde8c1bf3",
+                "bcftools/family3.NA19240.standardized.g.vcf.gz": "d19dfe39f20a9990a0c00c282fd67bb7",
+                "bcftools/family3.merged.vcf.gz": "717c27335d60c1bdfb624cc50d0a5a44",
+                "bcftools/family4.NA21118.standardized.g.vcf.gz": "5455ad5b365d1f06a73416e5df53d870",
+                "bcftools/family4.merged.vcf.gz": "9ebe087ed8529c3fc21d34d664d58254",
+                "bcftools/variants.family1.snv.vep.diploid.vcf.gz": "046cbb20080a235a0440dd6e30cdf970",
+                "bcftools/variants.family1.snv.vep.slivar.diploid.vcf.gz": "1f0a86b88c7359c5c555132dee4338e2",
+                "bcftools/variants.family2.snv.vep.diploid.vcf.gz": "b6eef71ff2a528e6bd25120a5072aa82",
+                "bcftools/variants.family2.snv.vep.slivar.diploid.vcf.gz": "99ffc35a1a6756a848aa79eb280601b7",
+                "bcftools/variants.family3.snv.vep.diploid.vcf.gz": "d728a6669399e7c46ee3aff95dee60f4",
+                "bcftools/variants.family3.snv.vep.slivar.diploid.vcf.gz": "4b3563c5e8c56f33bacd9400c8c7ee36",
+                "ensemblvep/variants.family1.snv.vep.vcf.gz": "b5cab11f358a7d0d3149e0e7cdebff70",
+                "ensemblvep/variants.family2.snv.vep.vcf.gz": "b6eef71ff2a528e6bd25120a5072aa82",
+                "ensemblvep/variants.family3.snv.vep.vcf.gz": "d728a6669399e7c46ee3aff95dee60f4",
+                "ensemblvep/variants.family4.snv.vep.vcf.gz": "1ebcb9bac3236eb14c2bf2701b16d074",
+                "slivar/variants.family1.snv.vep.slivar.vcf.gz": "1019a6f0932142695a3aa8d43f729f15",
+                "slivar/variants.family2.snv.vep.slivar.vcf.gz": "383dde97dddc5c4faada1b63edceb570",
+                "slivar/variants.family3.snv.vep.slivar.vcf.gz": "73c573f85e3e0b2d1b46a8eb6e97f9d7"
+            },
+            {
+                "BCFTOOLS_ANNOTATE": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_MERGE_GVCFS": {
+                    "bcftools": "1.20"
+                },
+                "BCFTOOLS_PLUGINFIXPLOIDY": {
+                    "bcftools": "1.23.1"
+                },
+                "BCFTOOLS_VIEW": {
+                    "bcftools": 1.2
+                },
+                "EXOMISER": {
+                    "exomiser": "14.0.0"
+                },
+                "SLIVAR_COMPOUNDHETS": {
+                    "bcftools": 1.13,
+                    "slivar": "0.3.1"
+                },
+                "SLIVAR_EXPR": {
+                    "bcftools": 1.13,
+                    "slivar": "0.3.1"
+                },
+                "SPLIT_MULTIALLELICS": {
+                    "bcftools": "1.20"
+                },
+                "VEP_RS": {
+                    "tabix": "1.21",
+                    "vep-rs": "1.1.0"
+                },
+                "Workflow": {
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
+                }
+            }
+        ],
+        "timestamp": "2026-12-10T14:10:16.207251946",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "24.10.5"
+        }
     }
 }

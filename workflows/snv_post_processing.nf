@@ -276,38 +276,13 @@ workflow SNV_POST_PROCESSING {
 
     if (vepRuns) {
 
-        //Annotating variants with VEP
-
-        // Download VEP cache if download = true. Assuming we want to download even if cache provided.
-        if (params.download_cache) {
-            ensemblvep_info = channel.of([ [ id: "${params.vep_cache_version}_${params.vep_genome}" ], params.vep_genome, vep_species_download, params.vep_cache_version ])
-            ENSEMBLVEP_DOWNLOAD(ensemblvep_info)
-            vep_cache = ENSEMBLVEP_DOWNLOAD.out.cache.collect().map{ _meta, cache -> [ cache ] }.first()
-        } else {
-            vep_cache = file(params.vep_cache)
-        }
-
         vcf_for_vep = params.step in ['genotype', 'normalize']
             ? ch_output_from_splitMultiAllelics
             : ch_samplesheet // ch_samplesheet will be the csv retrieved from outdir
 
-        VCF_ANNOTATE_ENSEMBLVEP(
-            vcf_for_vep.map{ meta, vcf, _tbi -> [meta, vcf, []] },  // meta, vcf, optional_custom_files
-            [[id: 'reference'], pathReferenceGenomeFasta],                        // meta2, fasta
-            params.vep_genome,
-            vep_species,
-            params.vep_cache_version,
-            vep_cache,
-            []                                                       // extra files
-        )
-        ch_output_from_vep = VCF_ANNOTATE_ENSEMBLVEP.out.vcf_tbi
-
-        CHANNEL_CREATE_CSV_VEP(ch_output_from_vep, "ensemblvep", params.outdir, params.vep_outdir ?: [])
-
-        // Development only (BIOINFO-263): vep-rs on the same input, with the same options
-        // (conf/modules.config). A dead end: slivar, exomiser and the CSV manifests keep reading
-        // Ensembl VEP's output. Compare the two with scripts/compare_vep_outputs.py.
-        if (params.vep_rs) {
+        // Annotating variants with Ensembl VEP or vep-rs (annotation_method, BIOINFO-265). Both
+        // take the same options and publish under the same names (conf/modules.config).
+        if (params.annotation_method == 'vep_rs') {
             VEP_RS(
                 vcf_for_vep.map{ meta, vcf, _tbi -> [meta, vcf] },
                 [[id: 'reference'], pathReferenceGenomeFasta, pathReferenceGenomeFai],
@@ -316,8 +291,31 @@ workflow SNV_POST_PROCESSING {
                 params.vep_cache_version,
                 file(params.vep_rs_cache)
             )
+            ch_output_from_vep = VEP_RS.out.vcf.join(VEP_RS.out.tbi, failOnDuplicate: true, failOnMismatch: true)
             ch_versions = ch_versions.mix(VEP_RS.out.versions)
+        } else {
+            // Download VEP cache if download = true. Assuming we want to download even if cache provided.
+            if (params.download_cache) {
+                ensemblvep_info = channel.of([ [ id: "${params.vep_cache_version}_${params.vep_genome}" ], params.vep_genome, vep_species_download, params.vep_cache_version ])
+                ENSEMBLVEP_DOWNLOAD(ensemblvep_info)
+                vep_cache = ENSEMBLVEP_DOWNLOAD.out.cache.collect().map{ _meta, cache -> [ cache ] }.first()
+            } else {
+                vep_cache = file(params.vep_cache)
+            }
+
+            VCF_ANNOTATE_ENSEMBLVEP(
+                vcf_for_vep.map{ meta, vcf, _tbi -> [meta, vcf, []] },  // meta, vcf, optional_custom_files
+                [[id: 'reference'], pathReferenceGenomeFasta],                        // meta2, fasta
+                params.vep_genome,
+                vep_species,
+                params.vep_cache_version,
+                vep_cache,
+                []                                                       // extra files
+            )
+            ch_output_from_vep = VCF_ANNOTATE_ENSEMBLVEP.out.vcf_tbi
         }
+
+        CHANNEL_CREATE_CSV_VEP(ch_output_from_vep, "ensemblvep", params.outdir, params.vep_outdir ?: [])
     }
 
     if (isToolIncluded('slivar') || params.step == 'inheritance') {

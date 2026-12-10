@@ -9,7 +9,7 @@
 # Requires:
 #   - Docker running (run 4 pulls broadinstitute/gatk:4.5.0.0, 6.3 GB unpacked)
 #   - data-test/ synced locally, e.g.:
-#       aws s3 cp s3://ferlab-public-dataset/nextflow/snv-post-processing/V7/data-test data-test --recursive
+#       aws s3 cp s3://ferlab-public-dataset/nextflow/snv-post-processing/V8/data-test data-test --recursive
 #
 # Existing output directories are left alone (not wiped) so you can diff
 # against a previous run; use `nextflow clean -f` or remove them yourself
@@ -29,7 +29,7 @@ require docker
 
 if [ ! -d data-test ]; then
     echo "ERROR: data-test/ not found. Sync it first -- see CLAUDE.md's 'Test dataset' section:" >&2
-    echo "  aws s3 cp s3://ferlab-public-dataset/nextflow/snv-post-processing/V7/data-test data-test --recursive" >&2
+    echo "  aws s3 cp s3://ferlab-public-dataset/nextflow/snv-post-processing/V8/data-test data-test --recursive" >&2
     exit 1
 fi
 

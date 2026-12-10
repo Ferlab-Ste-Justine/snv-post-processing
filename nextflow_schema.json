@@ -371,19 +371,19 @@
                     "description": "Comma-separated criteria VEP uses, in order, to choose the consequence it flags with PICK=1 (VEP's --pick_order).",
                     "help_text": "VEP flags one consequence per variant with `PICK=1` (`--flag_pick`). Each criterion keeps only the best transcripts and the next one breaks remaining ties. The default keeps MANE transcripts first, then prefers protein-coding transcripts, then the most severe consequence (`rank`), so a variant that is missense in one gene and downstream of another is picked as missense. Set to null to use VEP's own order (`mane_select,mane_plus_clinical,canonical,appris,tsl,biotype,ccds,rank,length,ensembl,refseq`), where severity only comes 8th. Only the `PICK` flag changes: every consequence stays in the CSQ field."
                 },
-                "vep_rs": {
-                    "type": "boolean",
-                    "description": "Development only: also annotate with vep-rs, a Rust reimplementation of Ensembl VEP, beside Ensembl VEP.",
-                    "help_text": "Runs wherever Ensembl VEP runs (`vep` in `tools`, or `--step annotation`), on the same input and with the same options, and publishes to `<outdir>/vep_rs`. Nothing downstream reads its output: slivar, exomiser and the CSV manifests keep using Ensembl VEP's. Needs `vep_rs_cache`. Compare the two outputs with `scripts/compare_vep_outputs.py`.",
-                    "hidden": true
+                "annotation_method": {
+                    "type": "string",
+                    "description": "Which tool annotates the variants: Ensembl VEP, or vep-rs, a Rust reimplementation of it.",
+                    "enum": ["ensembl_vep", "vep_rs"],
+                    "default": "ensembl_vep",
+                    "help_text": "Annotation runs with `vep` in `tools`, or at `--step annotation`; this picks the tool. Both take the same options (conf/modules.config) and publish to the same place, under the same names, so slivar, exomiser and the CSV manifests read either one. `vep_rs` needs `vep_rs_cache` and can't be used with `download_cache`, which downloads Ensembl VEP's cache. See docs/usage.md."
                 },
                 "vep_rs_cache": {
                     "type": "string",
-                    "description": "Development only: root of the vep-rs JSON cache, used when `vep_rs` is set.",
+                    "description": "Root of the vep-rs JSON cache, used when `annotation_method` is `vep_rs`.",
                     "help_text": "Holds `<cache_dir>/<vep_cache_version>_<vep_genome>/`, with the same `<cache_dir>` names as `vep_cache` (e.g. homo_sapiens_merged/114_GRCh38). vep-rs can't read Ensembl VEP's cache: convert it with `scripts/build_vep_rs_cache.sh` (see docs/reference_data.md).",
                     "format": "directory-path",
-                    "exists": true,
-                    "hidden": true
+                    "exists": true
                 },
                 "download_cache": {
                     "type": "boolean",

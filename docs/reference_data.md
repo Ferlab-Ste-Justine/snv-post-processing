@@ -104,9 +104,9 @@ To obtain a cache manually, follow the [VEP installation procedure](https://gith
 
 The container used for downloading is a conda-based VEP image (`quay.io/biocontainers/ensembl-vep:114.2--pl5321h2a3209d_1`).
 
-### vep-rs JSON cache (development only)
+### vep-rs JSON cache
 
-vep-rs (`vep_rs`, see [docs/usage.md](usage.md#vep-rs-development-only)) reads its own JSON cache, not Ensembl VEP's Storable cache, and its own cache builder can't make a merged (Ensembl + RefSeq) cache. `scripts/build_vep_rs_cache.sh` converts the Ensembl VEP cache we already have, so both tools see the same transcripts:
+vep-rs (`annotation_method` `vep_rs`, see [docs/usage.md](usage.md#annotation-tool-ensembl-vep-or-vep-rs)) reads its own JSON cache, not Ensembl VEP's Storable cache, and its own cache builder can't make a merged (Ensembl + RefSeq) cache. `scripts/build_vep_rs_cache.sh` converts the Ensembl VEP cache we already have, so both tools see the same transcripts:
 
 ```bash
 scripts/build_vep_rs_cache.sh <vep_cache>/homo_sapiens_merged/114_GRCh38 <vep_rs_cache> [work_dir]
