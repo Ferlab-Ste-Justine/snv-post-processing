@@ -23,18 +23,21 @@ The pipeline can be started from different entry points depending on your needs:
 ### Summary:
 
 1. Standardize input vcf files using bcftools view
-2. Remove fake MNPs and duplicated positions using bcftools (optional)
-3. Combine .gvcf
-4. [Joint-genotyping](https://gatk.broadinstitute.org/hc/en-us/articles/360037057852-GenotypeGVCFs)
-5. Tag false positive variants with either:
+2. Merge each family's gVCFs with [bcftools merge](https://samtools.github.io/bcftools/bcftools.html#merge), which keeps each member's own genotypes and filters (e.g. DRAGEN's)
 
-- For whole genome sequencing data: [Variant quality score recalibration (VQSR)](https://gatk.broadinstitute.org/hc/en-us/articles/360036510892-VariantRecalibrator)
-- For whole exome sequencing data: [Hard-Filtering](https://gatk.broadinstitute.org/hc/en-us/articles/360036733451-VariantFiltration)
+Or, with `genotyping_method` `gatk`, step 2 is replaced by:
 
-6. Normalize with bcftools
-7. Optionnally annotate variants with [Variant effect predictor (VEP)](https://useast.ensembl.org/info/docs/tools/vep/index.html) and download reference cache (if not provided)
-8. Optionnally tag variants by mode of inheritance and identify compound heterozygotes with [slivar](https://github.com/brentp/slivar) when VEP is run and a family PED file is provided
-9. Optionnally integrate phenotype data to annotate, filter and prioritise variants likely to be disease-causing with [exomiser](https://www.sanger.ac.uk/tool/exomiser/). WGS families get Exomiser's genome analysis (Genomiser), which also scores non-coding variants with REMM
+- Remove fake MNPs and duplicated positions using bcftools (optional)
+- Combine .gvcf
+- [Joint-genotyping](https://gatk.broadinstitute.org/hc/en-us/articles/360037057852-GenotypeGVCFs)
+- Tag false positive variants with either:
+  - For whole genome sequencing data: [Variant quality score recalibration (VQSR)](https://gatk.broadinstitute.org/hc/en-us/articles/360036510892-VariantRecalibrator)
+  - For whole exome sequencing data: [Hard-Filtering](https://gatk.broadinstitute.org/hc/en-us/articles/360036733451-VariantFiltration)
+
+3. Normalize with bcftools
+4. Optionnally annotate variants with [Variant effect predictor (VEP)](https://useast.ensembl.org/info/docs/tools/vep/index.html) and download reference cache (if not provided)
+5. Optionnally tag variants by mode of inheritance and identify compound heterozygotes with [slivar](https://github.com/brentp/slivar) when VEP is run and a family PED file is provided
+6. Optionnally integrate phenotype data to annotate, filter and prioritise variants likely to be disease-causing with [exomiser](https://www.sanger.ac.uk/tool/exomiser/). WGS families get Exomiser's genome analysis (Genomiser), which also scores non-coding variants with REMM
 
 ### Workflow subway schema
 

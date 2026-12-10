@@ -10,12 +10,12 @@ include { SANITIZE_GVCF_RECORDS   } from "../subworkflows/local/sanitize_gvcf_re
 include { VQSR                    } from "../subworkflows/local/vqsr"
 include { SLIVAR_INHERITANCE      } from '../subworkflows/local/slivar_inheritance'
 include { BCFTOOLS_VIEW           } from '../modules/nf-core/bcftools/view/main'
-include { BCFTOOLS_PLUGINFIXPLOIDY } from '../modules/nf-core/bcftools/pluginfixploidy/main'
 include { EXOMISER                } from '../modules/local/exomiser'
 include { SPLIT_MULTIALLELICS     } from '../modules/local/split_multiallelics/main'
 include { VCF_ANNOTATE_ENSEMBLVEP } from '../subworkflows/nf-core/vcf_annotate_ensemblvep/main'
 include { VEP_RS                  } from '../modules/local/vep_rs/main'
 include { COMBINEGVCFS            } from '../modules/local/combine_gvcfs'
+include { BCFTOOLS_MERGE_GVCFS    } from '../modules/local/bcftools_merge_gvcfs/main'
 include { GATK4_GENOTYPEGVCFS     } from '../modules/nf-core/gatk4/genotypegvcfs'
 include { GATK4_VARIANTFILTRATION } from '../modules/nf-core/gatk4/variantfiltration'
 include { ENSEMBLVEP_DOWNLOAD     } from '../modules/nf-core/ensemblvep/download/main'
@@ -134,8 +134,13 @@ workflow SNV_POST_PROCESSING {
         BCFTOOLS_VIEW(ch_view_input, [], [], [])
         ch_vcf_tbi_standardized = BCFTOOLS_VIEW.out.vcf.join(BCFTOOLS_VIEW.out.index)
 
-        //Optionally sanitize malformed/duplicate gVCF records (see BIOINFO-222)
-        if (params.gvcf_filtering) {
+        // genotyping_method 'bcftools_merge' (BIOINFO-265) merges each family's gVCFs without
+        // re-genotyping: each member keeps its caller's GT and FILTER, and nothing is recalibrated.
+        def mergeGvcfs = params.genotyping_method == 'bcftools_merge'
+
+        //Optionally sanitize malformed/duplicate gVCF records (see BIOINFO-222). A workaround for
+        //GATK only: it drops the records without <NON_REF>, which are real calls bcftools merges.
+        if (params.gvcf_filtering && !mergeGvcfs) {
             ch_input_sanitize_gvcf = ch_vcf_tbi_standardized.map{ meta, vcf, _tbi -> [meta, vcf] }
             SANITIZE_GVCF_RECORDS(ch_input_sanitize_gvcf, [[id: 'reference'], pathReferenceGenomeFasta])
             ch_output_from_sanitize_gvcf = SANITIZE_GVCF_RECORDS.out.vcf_tbi
@@ -153,78 +158,88 @@ workflow SNV_POST_PROCESSING {
                 updated_meta["id"] = updated_meta.familyId
                 [updated_meta, vcf.flatten(), tbi.flatten()]
             }
-            //Combine per-sample gVCF files into a multi-sample gVCF file (only for families with >1 sample)
-            .branch{ meta, vcf, tbi ->
-            solo: meta.sampleSize == 1
-                return [meta, vcf, tbi]
-            family:  meta.sampleSize  > 1
-                return [meta, vcf, tbi]
+
+        if (mergeGvcfs) {
+            // Replaces COMBINEGVCFS, GATK4_GENOTYPEGVCFS and the artifact tagging below, for every
+            // family, single-sample ones included.
+            BCFTOOLS_MERGE_GVCFS(ch_grouped_by_family, [[id: 'reference'], pathReferenceGenomeFasta, pathReferenceGenomeFai], pathIntervalFile)
+            ch_versions = ch_versions.mix(BCFTOOLS_MERGE_GVCFS.out.versions)
+            ch_output_from_tagArtifacts = BCFTOOLS_MERGE_GVCFS.out.vcf.join(BCFTOOLS_MERGE_GVCFS.out.tbi)
+        } else {
+            ch_families_by_size = ch_grouped_by_family
+                //Combine per-sample gVCF files into a multi-sample gVCF file (only for families with >1 sample)
+                .branch{ meta, vcf, tbi ->
+                solo: meta.sampleSize == 1
+                    return [meta, vcf, tbi]
+                family:  meta.sampleSize  > 1
+                    return [meta, vcf, tbi]
+            }
+
+            COMBINEGVCFS(ch_families_by_size.family, pathReferenceGenomeFasta, pathReferenceGenomeFai, pathReferenceDict, pathIntervalFile)
+            ch_versions = ch_versions.mix(COMBINEGVCFS.out.versions)
+            ch_output_from_combinegvcf = COMBINEGVCFS.out.combined_gvcf
+                .join(COMBINEGVCFS.out.tbi)
+                .mix(ch_families_by_size.solo)
+
+            //Perform joint genotyping on one or more samples
+            ch_input_for_genotypegvcf = ch_output_from_combinegvcf.map{ meta, vcf, tbi -> [meta, vcf, tbi, pathIntervalFile, []] }
+            GATK4_GENOTYPEGVCFS(
+                ch_input_for_genotypegvcf,
+                [[id: 'reference'], pathReferenceGenomeFasta],
+                [[id: 'reference'], pathReferenceGenomeFai],
+                [[id: 'reference'], pathReferenceDict],
+                [[id: 'dbsnp'],     dbsnpFile],
+                [[id: 'dbsnp_idx'], dbsnpFileIndex]
+            )
+            ch_output_from_genotypegvcf = GATK4_GENOTYPEGVCFS.out.vcf.join(GATK4_GENOTYPEGVCFS.out.tbi)
+
+            //Tag variants that are probable artifacts.
+            //WGS data goes through VQSR; WES data is hard-filtered via GATK4_VARIANTFILTRATION.
+            ch_by_seqtype = ch_output_from_genotypegvcf.branch{ meta, vcf, tbi ->
+                wgs: meta.sequencingType == "WGS"
+                    return [meta, vcf, tbi]
+                wes: meta.sequencingType == "WES"
+                    return [meta, vcf, tbi]
+            }
+
+            // Expand the user-facing VQSR resource maps into the three flat channels the subworkflow expects.
+            // VCF and index paths are resolved against params.broad.
+            def snpResources   = params.vqsr_snp_resources
+            def indelResources = params.vqsr_indel_resources
+
+            ch_snp_resource_vcfs     = snpResources.collect{ r -> file("${params.broad}/${r.vcf}") }
+            ch_snp_resource_tbis     = snpResources.collect{ r -> file("${params.broad}/${r.index}") }
+            ch_snp_resource_labels   = snpResources.collect{ r -> "--resource:${r.labels} ${file(r.vcf).getFileName()}".toString() }
+            ch_indel_resource_vcfs   = indelResources.collect{ r -> file("${params.broad}/${r.vcf}") }
+            ch_indel_resource_tbis   = indelResources.collect{ r -> file("${params.broad}/${r.index}") }
+            ch_indel_resource_labels = indelResources.collect{ r -> "--resource:${r.labels} ${file(r.vcf).getFileName()}".toString() }
+
+            VQSR(
+                ch_by_seqtype.wgs,
+                ch_snp_resource_vcfs,
+                ch_snp_resource_tbis,
+                ch_snp_resource_labels,
+                ch_indel_resource_vcfs,
+                ch_indel_resource_tbis,
+                ch_indel_resource_labels,
+                pathReferenceGenomeFasta,
+                pathReferenceGenomeFai,
+                pathReferenceDict
+            )
+            ch_versions = ch_versions.mix(VQSR.out.versions)
+
+            GATK4_VARIANTFILTRATION(
+                ch_by_seqtype.wes,
+                [[id: 'reference'], pathReferenceGenomeFasta],
+                [[id: 'reference'], pathReferenceGenomeFai],
+                [[id: 'reference'], pathReferenceDict],
+                [[:], []] // gzi: only needed for a bgzipped fasta
+            )
+            ch_variantfiltration_output = GATK4_VARIANTFILTRATION.out.vcf
+                .join(GATK4_VARIANTFILTRATION.out.tbi)
+
+            ch_output_from_tagArtifacts = VQSR.out.vcf_tbi.mix(ch_variantfiltration_output)
         }
-
-        COMBINEGVCFS(ch_grouped_by_family.family, pathReferenceGenomeFasta, pathReferenceGenomeFai, pathReferenceDict, pathIntervalFile)
-        ch_versions = ch_versions.mix(COMBINEGVCFS.out.versions)
-        ch_output_from_combinegvcf = COMBINEGVCFS.out.combined_gvcf
-            .join(COMBINEGVCFS.out.tbi)
-            .mix(ch_grouped_by_family.solo)
-
-        //Perform joint genotyping on one or more samples
-        ch_input_for_genotypegvcf = ch_output_from_combinegvcf.map{ meta, vcf, tbi -> [meta, vcf, tbi, pathIntervalFile, []] }
-        GATK4_GENOTYPEGVCFS(
-            ch_input_for_genotypegvcf,
-            [[id: 'reference'], pathReferenceGenomeFasta],
-            [[id: 'reference'], pathReferenceGenomeFai],
-            [[id: 'reference'], pathReferenceDict],
-            [[id: 'dbsnp'],     dbsnpFile],
-            [[id: 'dbsnp_idx'], dbsnpFileIndex]
-        )
-        ch_output_from_genotypegvcf = GATK4_GENOTYPEGVCFS.out.vcf.join(GATK4_GENOTYPEGVCFS.out.tbi)
-
-        //Tag variants that are probable artifacts.
-        //WGS data goes through VQSR; WES data is hard-filtered via GATK4_VARIANTFILTRATION.
-        ch_by_seqtype = ch_output_from_genotypegvcf.branch{ meta, vcf, tbi ->
-            wgs: meta.sequencingType == "WGS"
-                return [meta, vcf, tbi]
-            wes: meta.sequencingType == "WES"
-                return [meta, vcf, tbi]
-        }
-
-        // Expand the user-facing VQSR resource maps into the three flat channels the subworkflow expects.
-        // VCF and index paths are resolved against params.broad.
-        def snpResources   = params.vqsr_snp_resources
-        def indelResources = params.vqsr_indel_resources
-
-        ch_snp_resource_vcfs     = snpResources.collect{ r -> file("${params.broad}/${r.vcf}") }
-        ch_snp_resource_tbis     = snpResources.collect{ r -> file("${params.broad}/${r.index}") }
-        ch_snp_resource_labels   = snpResources.collect{ r -> "--resource:${r.labels} ${file(r.vcf).getFileName()}".toString() }
-        ch_indel_resource_vcfs   = indelResources.collect{ r -> file("${params.broad}/${r.vcf}") }
-        ch_indel_resource_tbis   = indelResources.collect{ r -> file("${params.broad}/${r.index}") }
-        ch_indel_resource_labels = indelResources.collect{ r -> "--resource:${r.labels} ${file(r.vcf).getFileName()}".toString() }
-
-        VQSR(
-            ch_by_seqtype.wgs,
-            ch_snp_resource_vcfs,
-            ch_snp_resource_tbis,
-            ch_snp_resource_labels,
-            ch_indel_resource_vcfs,
-            ch_indel_resource_tbis,
-            ch_indel_resource_labels,
-            pathReferenceGenomeFasta,
-            pathReferenceGenomeFai,
-            pathReferenceDict
-        )
-        ch_versions = ch_versions.mix(VQSR.out.versions)
-
-        GATK4_VARIANTFILTRATION(
-            ch_by_seqtype.wes,
-            [[id: 'reference'], pathReferenceGenomeFasta],
-            [[id: 'reference'], pathReferenceGenomeFai],
-            [[id: 'reference'], pathReferenceDict],
-            [[:], []] // gzi: only needed for a bgzipped fasta
-        )
-        ch_variantfiltration_output = GATK4_VARIANTFILTRATION.out.vcf
-            .join(GATK4_VARIANTFILTRATION.out.tbi)
-
-        ch_output_from_tagArtifacts = VQSR.out.vcf_tbi.mix(ch_variantfiltration_output)
     }
 
     /*
@@ -241,19 +256,9 @@ workflow SNV_POST_PROCESSING {
         //normalize variants
         SPLIT_MULTIALLELICS(vcf_for_norm, [[id: 'reference'], pathReferenceGenomeFasta])
         ch_versions = ch_versions.mix(SPLIT_MULTIALLELICS.out.versions)
+        // Haploid GTs (DRAGEN's male non-PAR X/Y calls) are kept: only slivar's input is made
+        // diploid, inside SLIVAR_INHERITANCE.
         ch_output_from_splitMultiAllelics = SPLIT_MULTIALLELICS.out.vcf.join(SPLIT_MULTIALLELICS.out.tbi)
-
-        // Force diploid GT notation: DRAGEN emits true haploid GTs (single allele,
-        // e.g. "1") for hemizygous male non-PAR X/Y calls, which slivar's dosage
-        // model cannot parse (collapses to alts==-1, unknown) -- see BIOINFO-217.
-        // GATK4 already emits diploid notation ("1/1") by default, so this is a
-        // no-op for that convention and only actually rewrites DRAGEN-style input.
-        // Placed here (post-genotyping, post-normalization, pre-VEP/exomiser fork)
-        // so it runs once per family rather than once per sample, avoids the
-        // PL/AD-array inconsistency risk of touching raw gVCFs, and covers both
-        // VEP (-> slivar) and exomiser's default (non-VEP) input in one step.
-        BCFTOOLS_PLUGINFIXPLOIDY(ch_output_from_splitMultiAllelics, [], [], [], [])
-        ch_output_from_splitMultiAllelics = BCFTOOLS_PLUGINFIXPLOIDY.out.vcf.join(BCFTOOLS_PLUGINFIXPLOIDY.out.index)
 
         if (params.save_genotyped || !params.tools) {
             CHANNEL_CREATE_CSV_GENOTYPE(ch_output_from_splitMultiAllelics, "normalized_genotypes", params.outdir, [])

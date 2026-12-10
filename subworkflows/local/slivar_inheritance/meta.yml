@@ -8,6 +8,7 @@ keywords:
   - compound-heterozygotes
   - variant-filtering
 components:
+  - bcftools/pluginfixploidy
   - slivar/expr
   - slivar/compoundhets
   - bcftools/annotate

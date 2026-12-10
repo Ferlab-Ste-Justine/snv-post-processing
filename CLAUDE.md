@@ -14,10 +14,10 @@ Nextflow version range: `>=24.10.5, <26.0.0`. Pipeline version is tracked in `ne
 
 The single entry workflow is in `main.nf`, which calls `SNV_POST_PROCESSING` in `workflows/snv_post_processing.nf`. That workflow is gated by the `--step` parameter so the pipeline can be entered at five points:
 
-1. `genotype` (default): standardize input VCFs → optional gVCF record sanitization → `COMBINEGVCFS` → `GATK4_GENOTYPEGVCFS` → tag artifacts (VQSR for WGS, GATK `VariantFiltration` hard-filtering for WES)
+1. `genotype` (default): standardize input VCFs → `BCFTOOLS_MERGE_GVCFS` (`bcftools merge -g -m 'all*' -F x` per contig, BIOINFO-265), which keeps each member's own GT and FILTER (DRAGEN's). With `--genotyping_method gatk` (the default before BIOINFO-265), standardizing is followed instead by optional gVCF record sanitization → `COMBINEGVCFS` → `GATK4_GENOTYPEGVCFS` → tag artifacts (VQSR for WGS, GATK `VariantFiltration` hard-filtering for WES)
 2. `normalize`: starts from filtered VCFs → `SPLIT_MULTIALLELICS` (bcftools norm)
 3. `annotation`: starts from normalized VCFs → VEP (`VCF_ANNOTATE_ENSEMBLVEP`); cache is downloaded via `ENSEMBLVEP_DOWNLOAD` when `--download_cache` is set
-4. `inheritance`: starts from VEP-annotated VCFs → `SLIVAR_INHERITANCE` (tags by mode of inheritance, detects compound heterozygotes)
+4. `inheritance`: starts from VEP-annotated VCFs → `SLIVAR_INHERITANCE` (tags by mode of inheritance, detects compound heterozygotes). slivar can't read haploid GTs, so it reads a `+fixploidy` diploid copy and its INFO tags are copied back onto the input VCF (`BCFTOOLS_ANNOTATE_RESTORE_PLOIDY`); every output keeps the caller's GTs
 5. `exomiser`: starts from annotated/normalized VCFs → `EXOMISER`
 
 Two optional branches run when their tool is included via `--tools` (comma-separated, e.g. `vep,exomiser,slivar`):
@@ -25,7 +25,7 @@ Two optional branches run when their tool is included via `--tools` (comma-separ
 - **slivar inheritance** (`isToolIncluded('slivar')` or `--step inheritance`) — tags variants by mode of inheritance and identifies compound hets via `SLIVAR_INHERITANCE`. Requires a `familyPed` column in the samplesheet.
 - **exomiser** — only runs for families that have a `familyPheno` phenopacket. Picks WES vs. WGS analysis YAML based on `meta.sequencingType`.
 
-The WES/WGS distinction is load-bearing: it controls both the artifact-tagging method (VQSR vs. hard-filter) and the exomiser analysis file. Sequencing type comes from the `sequencingType` column of the samplesheet.
+The WES/WGS distinction is load-bearing: it controls the exomiser analysis file and, with `genotyping_method` `gatk`, the artifact-tagging method (VQSR vs. hard-filter). Sequencing type comes from the `sequencingType` column of the samplesheet.
 
 ## Repository layout
 
@@ -37,7 +37,7 @@ nf-test.config               # nf-test runner config (profile "test")
 workflows/snv_post_processing.nf  # Main SNV_POST_PROCESSING workflow — step gating + inlined stage logic (standardize, gVCF sanitization, artifact tagging, VEP/slivar/exomiser branches); the old helper closures were inlined in v3.0.0 (their names survive only as `ch_output_from_*` channels)
 subworkflows/local/          # sanitize_gvcf_records, vqsr, slivar_inheritance, channel_create_csv, utils_nfcore_snv_post_processing_pipeline
 subworkflows/nf-core/        # utils_nextflow_pipeline, utils_nfcore_pipeline, utils_nfschema_plugin, vcf_annotate_ensemblvep
-modules/local/               # combine_gvcfs, exomiser, gatk4/applyvqsr, slivar/{expr,compoundhets}, split_multiallelics, vep_rs
+modules/local/               # bcftools_merge_gvcfs, combine_gvcfs, exomiser, gatk4/applyvqsr, slivar/{expr,compoundhets}, split_multiallelics, vep_rs
 modules/nf-core/             # bcftools (annotate/filter/norm/view), ensemblvep (vep, download), gatk4 (genotypegvcfs, variantfiltration, variantrecalibrator)
 conf/                        # base.config, modules.config, slivar.config, igenomes.config, test.config, test_full.config
 assets/                      # TestSampleSheet.csv, schema_input.json, slivar-functions.js, exomiser/ (default analysis YAMLs)
@@ -96,7 +96,7 @@ nextflow run Ferlab-Ste-Justine/snv-post-processing -profile test,docker,arm
 
 To clean-up outputs, run `nextflow clean -f`.
 
-For the manual smoke-test routine (debug+test profile, plain test profile, and a VEP merged-cache check) as a single command, run `scripts/run-smoke-tests.sh` — it verifies `data-test/` is synced and Docker is running before starting, and leaves existing output directories in place rather than wiping them.
+For the manual smoke-test routine (debug+test profile, plain test profile, a VEP merged-cache check, and the `gatk` genotyping route) as a single command, run `scripts/run-smoke-tests.sh` — it verifies `data-test/` is synced and Docker is running before starting, and leaves existing output directories in place rather than wiping them.
 
 ### Tests (nf-test)
 

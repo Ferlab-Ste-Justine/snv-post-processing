@@ -65,6 +65,32 @@ nextflow_pipeline {
         }
     }
 
+    test("-profile test - gatk") {
+
+        // The genotyping_method 'gatk' route (CombineGVCFs, GenotypeGVCFs, VQSR or hard
+        // filters), with the same snapshot as "-profile test", which runs the default route.
+        when {
+            params {
+                outdir            = "$outputDir"
+                genotyping_method = "gatk"
+            }
+        }
+
+        then {
+            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            def vcfRecords = vcfRecordsMd5(params.outdir).findAll { name, md5 -> !name.startsWith('exomiser/') }
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(
+                    workflow.trace.succeeded().size(),
+                    stable_name,
+                    vcfRecords,
+                    removeNextflowVersion("$outputDir/pipeline_info/snv-post-processing_software_mqc_versions.yml")
+                ).match() }
+            )
+        }
+    }
+
     test("-profile test - vep merged cache") {
 
         // Regression test for BIOINFO-220: VEP annotation was looking in the wrong

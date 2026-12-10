@@ -47,7 +47,8 @@ CONGE-YYY,03,WGS,CONGE-YYY-03.hard-filtered.gvcf.gz,CONGE-YYY.pheno.yml,CONGE-YY
 ```
 
 > [!NOTE]
-> The sequencing type (WES or WGS) will determine the variant filtering approach used by the pipeline.
+> By default (`genotyping_method` `bcftools_merge`), each member keeps its caller's FILTER and no variant filtering runs (see [Genotyping method](#genotyping-method-genotyping_method)).
+> With `genotyping_method` `gatk`, the sequencing type (WES or WGS) determines the variant filtering approach:
 > In the case of Whole Genome Sequencing (WGS), VQSR (Variant Quality Score Recalibration) is used.
 > In the case of Whole Exome Sequencing (WES), VQSR is replaced by a hard filtering approach as VQSR cannot be applied in this case.
 > Additionally, a different analysis file will be used when running the exomiser tool based on the sequencing type.
@@ -89,10 +90,6 @@ If you wish to repeatedly use the same parameters for multiple runs, rather than
 #### Starting with normalization (`--step 'normalize'`)
 
 To start from the normalization step, the csv samplesheet must contain the columns `familyId`, `sample`, `sequencingType`, and `vcf`, with the optional `tbi`. This allows you to skip the joint genotyping and VQSR/hard filtering steps and start directly from the normalization of already processed VCF files.
-
-This step also normalizes genotype ploidy (`bcftools +fixploidy`) right after splitting multi-allelics, forcing diploid GT notation on hemizygous non-PAR X/Y calls. This is needed because some callers (e.g. DRAGEN) emit true haploid genotypes there, which slivar's dosage model cannot parse — see the [slivar parental origin notes](#parental-origin) for details. GATK4-called VCFs, which are already diploid, pass through unchanged.
-
-> **Note:** the ploidy fix only runs as part of this pipeline's `genotype`/`normalize` step. If you enter the pipeline later (`--step annotation`, `exomiser`, or `inheritance`) with VCFs that were normalized outside this pipeline, DRAGEN-style haploid X/Y calls will not be corrected, and mode-of-inheritance/parental-origin tagging in the slivar step may misbehave for those sites.
 
 **sample.csv**
 
@@ -162,9 +159,32 @@ Slivar output is always written to the `slivar` subfolder of `--outdir`.
 
 For more details on the pipeline outputs, see [output.md](output.md)
 
+### Genotyping method: `genotyping_method`
+
+The genotype step builds one VCF per family from its members' gVCFs, in one of two ways:
+
+| `genotyping_method`        | Steps                                                                                     | GT and FILTER of each member                             |
+| -------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `gatk`                     | `CombineGVCFs`, `GenotypeGVCFs`, then VQSR (WGS) or hard filters (WES)                    | recomputed by GATK; FILTER from VQSR or the hard filters |
+| `bcftools_merge` (default) | `bcftools merge -g -m 'all*'`, one contig at a time, then `bcftools concat` (BIOINFO-265) | the caller's own, e.g. DRAGEN's, unchanged               |
+
+The steps after it (splitting multi-allelics, VEP, slivar, Exomiser) are the same for both.
+
+With `bcftools_merge`, the default:
+
+- **Nothing is re-genotyped or recalibrated.** Each member keeps the GT, GQ, AD and FILTER of its gVCF. A member without a variant at a position gets the genotype of its reference block there (`0/0`, or `./.` when the caller left the block uncalled).
+- **FILTER of a merged row:** PASS when any member is PASS (`-F x`, in `conf/modules.config`). slivar then judges each member on its own GQ and AB. bcftools' default, `-F +`, would also give a row a parent's reference-block filter, often `LowGQ`.
+- **QUAL of a merged row:** the highest of the members'. PL are not recomputed.
+- **The same for WES and WGS:** no VQSR or hard filter runs, so `broad`, the VQSR parameters and `hardFilters` aren't used.
+- **`gvcf_filtering` doesn't apply.** It works around GATK: the records it drops (those without `<NON_REF>`) are real calls that bcftools merges.
+- **`intervalsFile`** limits the merge as it limits GATK. It can be a `.list` (a contig, or `contig:start-end`, per line), a `.bed` or a Picard `.interval_list`. Without it, every contig with a record in a gVCF is merged.
+- **A parent sequenced later** is added by merging the gVCFs again. The other members' genotypes, QUAL and FILTER don't change.
+
+The method and its validation against GIAB (NA12878, DRAGEN 4.4.7) are described in the Radiant validation report (phase 1).
+
 ### Enable or Disable GVCF Cleaning with `gvcf_filtering`
 
-At the start of the workflow, by default, we run steps to sanitize the input gVCF files, removing records that could cause compatibility issues with the joint genotyping procedure.
+At the start of the workflow, by default, we run steps to sanitize the input gVCF files, removing records that could cause compatibility issues with the joint genotyping procedure. This applies to `genotyping_method` `gatk` only.
 
 The following records are removed:
 
@@ -289,7 +309,7 @@ Slivar output is always written to the `slivar` subfolder within the main output
 
 For every child with at least one parent in the VCF (trios and duos), the slivar step additionally tags each variant with its most likely parental origin (`po_denovo`, `po_mother`, `po_father`, `po_both`, `po_ambiguous`, `po_possible_denovo`, `po_possible_mother`, `po_possible_father`, `po_unknown`), computed by `parental_origin()` in `assets/slivar-functions.js`. Origin is resolved separately for autosomal/PAR, X (son/daughter), and Y sites, and genotype calls backed by very low allele depth are treated as unknown rather than trusted. In a duo, the parent who wasn't sequenced counts as unknown. A child who is hom-ref or whose genotype is unknown gets no parental-origin tag. Solos and sibships get none either; they get `unknown_parents_genotype`. An unsequenced parent must be written as `0` in the PED (see [Samplesheet input](#samplesheet-input)). See [output.md](output.md#slivar-step-slivar) for what each tag means.
 
-This relies on the ploidy normalization described above in [Starting with normalization](#starting-with-normalization---step-normalize) — without it, hemizygous X/Y calls from some callers would otherwise come out as unknown (`po_unknown` or `unknown_proband_genotype`).
+Some callers (e.g. DRAGEN) write hemizygous non-PAR X/Y calls in males as haploid genotypes (`1`), which slivar can't read: they would come out as unknown (`po_unknown` or `unknown_proband_genotype`). So slivar reads a copy made diploid with `bcftools +fixploidy` (`1` becomes `1|1`), and its tags are then copied back onto the VCF it was given: the published slivar VCF, like every other output, keeps the caller's genotypes. This happens at every entry point, `--step inheritance` included.
 
 ### Customize versions and commands
 
@@ -383,7 +403,8 @@ NXF_OPTS='-Xms1g -Xmx4g'
 | `download_cache`                      | _Optional_ | Download vep cache (default: false)                                                                                                                                                                                                                                                                                                                                                                                            |
 | `outdir_cache`                        | _Optional_ | Path to write the cache to. If not declared, cache will be written to `<outputdir>/cache/`                                                                                                                                                                                                                                                                                                                                     |
 | `vep_outdir`                          | _Optional_ | If specified, publish vep output files to this location                                                                                                                                                                                                                                                                                                                                                                        |
-| `gvcf_filtering`                      | _Optional_ | Sanitize input gvcf files by removing malformed (missing `<NON_REF>`) and duplicate-position records that cause compatibility issues with joint genotyping (default: true).                                                                                                                                                                                                                                                    |
+| `gvcf_filtering`                      | _Optional_ | Sanitize input gvcf files by removing malformed (missing `<NON_REF>`) and duplicate-position records that cause compatibility issues with joint genotyping (default: true). `genotyping_method` `gatk` only.                                                                                                                                                                                                                   |
+| `genotyping_method`                   | _Optional_ | How the genotype step builds each family's VCF: `bcftools_merge` (default; bcftools merge -g, keeping each member's own GT and FILTER) or `gatk` (CombineGVCFs, GenotypeGVCFs, VQSR or hard filters). See [Genotyping method](#genotyping-method-genotyping_method).                                                                                                                                                           |
 | `exomiser_data_dir`                   | _Optional_ | Path to the exomiser reference data directory                                                                                                                                                                                                                                                                                                                                                                                  |
 | `exomiser_genome`                     | _Optional_ | Genome assembly version to be used by exomiser(`hg19` or `hg38`)                                                                                                                                                                                                                                                                                                                                                               |
 | `exomiser_data_version`               | _Optional_ | Exomiser data version (e.g., `2402`)                                                                                                                                                                                                                                                                                                                                                                                           |

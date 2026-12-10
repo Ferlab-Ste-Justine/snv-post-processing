@@ -24,6 +24,8 @@ nextflow_pipeline {
     //   family2  1 sample, WES, PED only        -> hard filters, slivar
     //   family3  duo, WES, phenopacket + PED    -> COMBINEGVCFS, hard filters, slivar, exomiser
     //   family4  1 sample, WGS, nothing         -> VQSR
+    // (Those are the genotyping_method 'gatk' routes, which the tests that count GATK tasks set;
+    // the default, 'bcftools_merge', runs one BCFTOOLS_MERGE_GVCFS per family instead.)
     // tests/stub/wes_only.csv: family2 and family3 only.
     // tests/stub/vcf_input.csv, for the --step routes: family1 (phenopacket + PED) and
     //   family4 (neither), as genotyped VCFs (the VQSR subworkflow test fixtures).
@@ -37,6 +39,7 @@ nextflow_pipeline {
         when {
             params {
                 outdir = "$outputDir"
+                genotyping_method = "gatk"
             }
         }
 
@@ -52,9 +55,9 @@ nextflow_pipeline {
                     GATK4_VARIANTRECALIBRATOR_SNP: 2, GATK4_APPLYVQSR_SNP: 2,
                     GATK4_VARIANTRECALIBRATOR_INDEL: 2, GATK4_APPLYVQSR_INDEL: 2,
                     GATK4_VARIANTFILTRATION: 2,
-                    SPLIT_MULTIALLELICS: 4, BCFTOOLS_PLUGINFIXPLOIDY: 4,
+                    SPLIT_MULTIALLELICS: 4,
                     ENSEMBLVEP_VEP: 4,
-                    SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3,
+                    BCFTOOLS_PLUGINFIXPLOIDY: 3, SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 3,
                     EXOMISER: 2
                 ] },
                 // test profile sets exomiser_start_from_vep, and vep runs
@@ -68,6 +71,7 @@ nextflow_pipeline {
         when {
             params {
                 outdir = "$outputDir"
+                genotyping_method = "gatk"
                 tools  = ""
             }
         }
@@ -84,7 +88,7 @@ nextflow_pipeline {
                     GATK4_VARIANTRECALIBRATOR_SNP: 2, GATK4_APPLYVQSR_SNP: 2,
                     GATK4_VARIANTRECALIBRATOR_INDEL: 2, GATK4_APPLYVQSR_INDEL: 2,
                     GATK4_VARIANTFILTRATION: 2,
-                    SPLIT_MULTIALLELICS: 4, BCFTOOLS_PLUGINFIXPLOIDY: 4
+                    SPLIT_MULTIALLELICS: 4
                 ] },
                 // with no tools, the normalized VCFs are the result: published, with their CSV
                 { assert path("$outputDir/csv/normalized_genotypes.csv").exists() }
@@ -97,6 +101,7 @@ nextflow_pipeline {
         when {
             params {
                 outdir = "$outputDir"
+                genotyping_method = "gatk"
                 tools  = "vep"
             }
         }
@@ -113,7 +118,7 @@ nextflow_pipeline {
                     GATK4_VARIANTRECALIBRATOR_SNP: 2, GATK4_APPLYVQSR_SNP: 2,
                     GATK4_VARIANTRECALIBRATOR_INDEL: 2, GATK4_APPLYVQSR_INDEL: 2,
                     GATK4_VARIANTFILTRATION: 2,
-                    SPLIT_MULTIALLELICS: 4, BCFTOOLS_PLUGINFIXPLOIDY: 4,
+                    SPLIT_MULTIALLELICS: 4,
                     ENSEMBLVEP_VEP: 4
                 ] }
             )
@@ -129,6 +134,7 @@ nextflow_pipeline {
         when {
             params {
                 outdir       = "$outputDir"
+                genotyping_method = "gatk"
                 vep_rs       = true
                 vep_rs_cache = "${projectDir}/data-test/reference/annotation/.vep"
             }
@@ -146,9 +152,9 @@ nextflow_pipeline {
                     GATK4_VARIANTRECALIBRATOR_SNP: 2, GATK4_APPLYVQSR_SNP: 2,
                     GATK4_VARIANTRECALIBRATOR_INDEL: 2, GATK4_APPLYVQSR_INDEL: 2,
                     GATK4_VARIANTFILTRATION: 2,
-                    SPLIT_MULTIALLELICS: 4, BCFTOOLS_PLUGINFIXPLOIDY: 4,
+                    SPLIT_MULTIALLELICS: 4,
                     ENSEMBLVEP_VEP: 4, VEP_RS: 4,
-                    SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3,
+                    BCFTOOLS_PLUGINFIXPLOIDY: 3, SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 3,
                     EXOMISER: 2
                 ] },
                 { assert path("${metaDir}/nextflow.log").text.contains("Running the exomiser analysis using the vep annotated vcf file as input") },
@@ -178,11 +184,44 @@ nextflow_pipeline {
         }
     }
 
+    test("genotype - all tools, bcftools_merge") {
+
+        // BIOINFO-265: one BCFTOOLS_MERGE_GVCFS per family, single-sample ones included, in
+        // place of COMBINEGVCFS, GATK4_GENOTYPEGVCFS, VQSR and the hard filters. gvcf_filtering
+        // (on by default) doesn't apply: no BCFTOOLS_FILTER or BCFTOOLS_NORM. The rest of the
+        // route is as in "genotype - all tools".
+        when {
+            params {
+                outdir            = "$outputDir"
+                genotyping_method = "bcftools_merge"
+            }
+        }
+
+        then {
+            def tasksPerProcess = workflow.trace.tasks().collect { it.name.replaceAll(/ \(.*\)$/, '').tokenize(':')[-1] }.countBy { it }
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(removeNextflowVersion("$outputDir/pipeline_info/snv-post-processing_software_mqc_versions.yml")).match() },
+                { assert tasksPerProcess == [
+                    writemeta: 1,
+                    BCFTOOLS_VIEW: 7,
+                    BCFTOOLS_MERGE_GVCFS: 4,
+                    SPLIT_MULTIALLELICS: 4,
+                    ENSEMBLVEP_VEP: 4,
+                    BCFTOOLS_PLUGINFIXPLOIDY: 3, SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 3,
+                    EXOMISER: 2
+                ] },
+                { assert path("${metaDir}/nextflow.log").text.contains("Running the exomiser analysis using the vep annotated vcf file as input") }
+            )
+        }
+    }
+
     test("genotype - exomiser only") {
 
         when {
             params {
                 outdir                  = "$outputDir"
+                genotyping_method       = "gatk"
                 tools                   = "exomiser"
                 exomiser_start_from_vep = false
             }
@@ -200,7 +239,7 @@ nextflow_pipeline {
                     GATK4_VARIANTRECALIBRATOR_SNP: 2, GATK4_APPLYVQSR_SNP: 2,
                     GATK4_VARIANTRECALIBRATOR_INDEL: 2, GATK4_APPLYVQSR_INDEL: 2,
                     GATK4_VARIANTFILTRATION: 2,
-                    SPLIT_MULTIALLELICS: 4, BCFTOOLS_PLUGINFIXPLOIDY: 4,
+                    SPLIT_MULTIALLELICS: 4,
                     EXOMISER: 2
                 ] }
             )
@@ -215,6 +254,7 @@ nextflow_pipeline {
         when {
             params {
                 outdir                  = "$outputDir"
+                genotyping_method       = "gatk"
                 tools                   = "exomiser"
                 exomiser_start_from_vep = true
             }
@@ -265,6 +305,7 @@ nextflow_pipeline {
         when {
             params {
                 outdir                       = "$outputDir"
+                genotyping_method            = "gatk"
                 input                        = "${projectDir}/tests/stub/wes_only.csv"
                 tools                        = "exomiser"
                 exomiser_analysis_wes        = "${projectDir}/assets/exomiser/default_exomiser_WES_analysis.yml"
@@ -287,7 +328,7 @@ nextflow_pipeline {
                     BCFTOOLS_VIEW: 3, BCFTOOLS_FILTER: 3, BCFTOOLS_NORM: 3,
                     COMBINEGVCFS: 1, GATK4_GENOTYPEGVCFS: 2,
                     GATK4_VARIANTFILTRATION: 2,
-                    SPLIT_MULTIALLELICS: 2, BCFTOOLS_PLUGINFIXPLOIDY: 2,
+                    SPLIT_MULTIALLELICS: 2,
                     EXOMISER: 1
                 ] }
             )
@@ -301,6 +342,7 @@ nextflow_pipeline {
         when {
             params {
                 outdir         = "$outputDir"
+                genotyping_method = "gatk"
                 input          = "${projectDir}/tests/stub/wes_only.csv"
                 download_cache = true
             }
@@ -316,9 +358,9 @@ nextflow_pipeline {
                     BCFTOOLS_VIEW: 3, BCFTOOLS_FILTER: 3, BCFTOOLS_NORM: 3,
                     COMBINEGVCFS: 1, GATK4_GENOTYPEGVCFS: 2,
                     GATK4_VARIANTFILTRATION: 2,
-                    SPLIT_MULTIALLELICS: 2, BCFTOOLS_PLUGINFIXPLOIDY: 2,
+                    SPLIT_MULTIALLELICS: 2,
                     ENSEMBLVEP_DOWNLOAD: 1, ENSEMBLVEP_VEP: 2,
-                    SLIVAR_EXPR: 2, SLIVAR_COMPOUNDHETS: 2, BCFTOOLS_ANNOTATE: 2,
+                    BCFTOOLS_PLUGINFIXPLOIDY: 2, SLIVAR_EXPR: 2, SLIVAR_COMPOUNDHETS: 2, BCFTOOLS_ANNOTATE: 2, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 2,
                     EXOMISER: 1
                 ] }
             )
@@ -342,9 +384,9 @@ nextflow_pipeline {
                 { assert snapshot(removeNextflowVersion("$outputDir/pipeline_info/snv-post-processing_software_mqc_versions.yml")).match() },
                 { assert tasksPerProcess == [
                     writemeta: 1,
-                    SPLIT_MULTIALLELICS: 2, BCFTOOLS_PLUGINFIXPLOIDY: 2,
+                    SPLIT_MULTIALLELICS: 2,
                     ENSEMBLVEP_VEP: 2,
-                    SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1,
+                    BCFTOOLS_PLUGINFIXPLOIDY: 1, SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 1,
                     EXOMISER: 1
                 ] }
             )
@@ -373,7 +415,7 @@ nextflow_pipeline {
                 { assert tasksPerProcess == [
                     writemeta: 1,
                     ENSEMBLVEP_VEP: 2,
-                    SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1,
+                    BCFTOOLS_PLUGINFIXPLOIDY: 1, SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 1,
                     EXOMISER: 1
                 ] },
                 { assert !path("${metaDir}/nextflow.log").text.contains("Running the exomiser analysis using the vep annotated vcf file as input") }
@@ -400,7 +442,7 @@ nextflow_pipeline {
                 { assert tasksPerProcess == [
                     writemeta: 1,
                     ENSEMBLVEP_VEP: 2,
-                    SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1,
+                    BCFTOOLS_PLUGINFIXPLOIDY: 1, SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 1,
                     EXOMISER: 1
                 ] },
                 { assert path("${metaDir}/nextflow.log").text.contains("Running the exomiser analysis using the vep annotated vcf file as input") }
@@ -428,7 +470,7 @@ nextflow_pipeline {
                 { assert snapshot(removeNextflowVersion("$outputDir/pipeline_info/snv-post-processing_software_mqc_versions.yml")).match() },
                 { assert tasksPerProcess == [
                     writemeta: 1,
-                    SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1
+                    BCFTOOLS_PLUGINFIXPLOIDY: 1, SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 1
                 ] },
                 // the test profile's tools include exomiser, which this step doesn't run
                 { assert path("${metaDir}/nextflow.log").text.contains("Skipping exomiser: --step inheritance only runs slivar.") }

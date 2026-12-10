@@ -59,7 +59,7 @@
                 "intervalsFile": {
                     "type": "string",
                     "description": "Path to interval file",
-                    "help_text": "Path to an interval file. If specified, will be used during the CombineGVCFs step to indicate the regions of interest.",
+                    "help_text": "Path to an interval file. If specified, limits the genotype step to these regions (CombineGVCFs and GenotypeGVCFs, or the bcftools merge with `genotyping_method` 'bcftools_merge', which reads .list, .bed and Picard .interval_list files).",
                     "format": "file-path"
                 },
                 "referenceGenome": {
@@ -267,8 +267,15 @@
                 "gvcf_filtering": {
                     "type": "boolean",
                     "description": "If true (default), sanitize input gvcf files by removing malformed records (e.g. missing the required <NON_REF> allele) and duplicate-position records that cause compatibility issues with joint genotyping.",
-                    "help_text": "If true (default), removes gVCF records missing the required <NON_REF> allele (a known defect in some DRAGEN gVCF outputs that otherwise makes GATK4_GENOTYPEGVCFS fail) and duplicate-position records. See usage documentation for more details.",
+                    "help_text": "If true (default), removes gVCF records missing the required <NON_REF> allele (a known defect in some DRAGEN gVCF outputs that otherwise makes GATK4_GENOTYPEGVCFS fail) and duplicate-position records. Applies to `genotyping_method` 'gatk' only: the 'bcftools_merge' route keeps every record. See usage documentation for more details.",
                     "default": true
+                },
+                "genotyping_method": {
+                    "type": "string",
+                    "description": "How the genotype step builds each family's VCF from its gVCFs.",
+                    "enum": ["bcftools_merge", "gatk"],
+                    "default": "bcftools_merge",
+                    "help_text": "`bcftools_merge` (default): `bcftools merge -g -m 'all*'` merges each family's gVCFs without re-genotyping, so each member keeps its caller's GT and FILTER (e.g. DRAGEN's), and no VQSR or hard filter runs, for WES and WGS alike. A merged row is PASS when any member is PASS (`-F x`, in conf/modules.config). `gvcf_filtering` doesn't apply to this route. `gatk`: CombineGVCFs and GenotypeGVCFs, then VQSR for WGS or hard filters for WES. See docs/usage.md."
                 },
                 "step": {
                     "type": "string",

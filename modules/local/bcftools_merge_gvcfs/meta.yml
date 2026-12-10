@@ -1,0 +1,85 @@
+name: bcftools_merge_gvcfs
+description: |
+  Merge a family's gVCFs into one multi-sample VCF without re-genotyping
+  (`bcftools merge -g -m 'all*'`), so each member keeps its caller's GT, GQ, AD and FILTER.
+  Merges one contig at a time, task.cpus contigs at once, keeps only variant rows
+  (`bcftools view --min-ac 1`), then joins the parts in order (`bcftools concat --naive`).
+  Used by the genotype step with `genotyping_method` 'bcftools_merge' (BIOINFO-265).
+keywords:
+  - bcftools
+  - merge
+  - gvcf
+  - vcf
+  - family
+tools:
+  - bcftools:
+      description: |
+        BCFtools is a set of utilities that manipulate variant calls in the Variant Call Format
+        (VCF) and its binary counterpart BCF.
+      homepage: http://samtools.github.io/bcftools/
+      documentation: http://samtools.github.io/bcftools/bcftools.html
+      doi: 10.1093/gigascience/giab008
+      identifier: "biotools:bcftools"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing family information
+          e.g. [ id:'family1' ]
+    - gvcfs:
+        type: file
+        description: The family members' gVCFs (one or more); the output's sample columns follow their file names' order
+        pattern: "*.vcf.gz"
+    - tbis:
+        type: file
+        description: Tabix indexes of the gVCFs
+        pattern: "*.vcf.gz.tbi"
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'reference' ]
+    - fasta:
+        type: file
+        description: Reference fasta, used by `bcftools merge --gvcf` to fill in reference alleles
+        pattern: "*.{fa,fasta}"
+    - fai:
+        type: file
+        description: Index of the reference fasta, giving the contig order without an intervals file
+        pattern: "*.fai"
+  - intervals:
+      type: file
+      description: |
+        Optional regions to merge: a GATK .list (a contig, or contig:start-end, per line), a .bed
+        or a Picard .interval_list. Without it, every contig with a record in a gVCF is merged.
+      pattern: "*.{list,intervals,bed,interval_list}"
+output:
+  - vcf:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing family information
+            e.g. [ id:'family1' ]
+      - "*.vcf.gz":
+          type: file
+          description: Merged multi-sample VCF, variant rows only
+          pattern: "*.vcf.gz"
+  - tbi:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing family information
+            e.g. [ id:'family1' ]
+      - "*.vcf.gz.tbi":
+          type: file
+          description: Tabix index of the merged VCF
+          pattern: "*.vcf.gz.tbi"
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+authors:
+  - "@jtremblay"
+maintainers:
+  - "@jtremblay"

@@ -1,7 +1,7 @@
 {
     "human - vcf": {
         "content": [
-            "test.splitted.vcf.gz.tbi",
+            "test.normalized.vcf.gz.tbi",
             [
                 "versions.yml:md5,bd24d345d0a3ac41b9996c057d37256c"
             ]
@@ -20,7 +20,7 @@
                         {
                             "id": "test"
                         },
-                        "test.splitted.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "test.normalized.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "1": [
@@ -28,7 +28,7 @@
                         {
                             "id": "test"
                         },
-                        "test.splitted.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.normalized.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "2": [
@@ -39,7 +39,7 @@
                         {
                             "id": "test"
                         },
-                        "test.splitted.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.normalized.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "vcf": [
@@ -47,7 +47,7 @@
                         {
                             "id": "test"
                         },
-                        "test.splitted.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "test.normalized.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "versions": [

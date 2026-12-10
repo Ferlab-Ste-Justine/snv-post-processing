@@ -99,3 +99,13 @@ _Noted 2026-09-28, BIOINFO-231._
 _Noted 2026-09-28, BIOINFO-231._
 
 BIOINFO-232 (#114) switched `EXOMISER` to the official `exomiser/exomiser-cli:14.0.0-bash` image, whose `ENTRYPOINT` is `/bin/bash`. The `--entrypoint ""` override that makes it work is only set in the `docker` and `podman` profiles. Production runs on Kubernetes. Nextflow's Kubernetes executor is expected to set the pod's `command`, which overrides the image's `ENTRYPOINT`, so it should work without the override. That hasn't been tested, though. Before a release containing BIOINFO-232 reaches production, run the pipeline (or at least the `EXOMISER` step) once on a production-like Kubernetes setup. If exomiser fails with `/bin/bash: /bin/bash: cannot execute binary file` (exit 126), the entrypoint needs clearing for Kubernetes too.
+
+### Reject `slivar` in `tools` without `vep`
+
+_Noted 2026-12-10, while working on BIOINFO-265. Predates it._
+
+**Current state:** with `slivar` in `--tools` but not `vep`, at `--step genotype` or `normalize`, slivar silently doesn't run. It reads `ch_output_from_vep`, which stays `channel.empty()` when VEP doesn't run (`workflows/snv_post_processing.nf`). The run succeeds with no slivar output and no warning, even for families that have a `familyPed`. `--step exomiser` with `slivar` in `--tools` skips it the same way.
+
+`docs/usage.md` says the schema enforces the dependency (the `tools` section, and the `tools` row of the parameter table), but `nextflow_schema.json` only checks `tools` against the pattern `^(vep|exomiser|slivar)?(,(vep|exomiser|slivar))*$`.
+
+**Proposal:** fail in `validateInputParameters` (`subworkflows/local/utils_nfcore_snv_post_processing_pipeline/main.nf`) when `isToolIncluded('slivar')` and VEP doesn't run, using the `vep_runs` test the `vep_rs` check there already uses. Leave `--step inheritance` alone: slivar reads the input VCF there, which is already VEP-annotated. That rules out a schema rule, which can't see `step`: requiring `vep` with `slivar` would also reject `--step inheritance --tools slivar`. Then fix the two `docs/usage.md` sentences, and add a stub test that expects the run to fail.

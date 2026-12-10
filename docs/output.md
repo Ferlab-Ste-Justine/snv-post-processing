@@ -43,7 +43,7 @@ The `pipeline_info` subdirectory contains details about the pipeline execution a
 
 The `csv` subdirectory includes auto-generated index csv files for each of the analysis steps included. They keep the original output channel structure. They are used by the pipeline to further process/re-start from previously generated output.
 
-The `normalized_genotypes` subdirectory contains the output after running GATK GenotypeGVCFs, splitting multi-allelics, and normalizing genotype ploidy (`bcftools +fixploidy`, forcing diploid GT notation on hemizygous non-PAR X/Y calls) and will appear if `save_genotyped = true`.
+The `normalized_genotypes` subdirectory contains the output after running GATK GenotypeGVCFs (or `bcftools merge`, with `genotyping_method` `bcftools_merge`) and splitting multi-allelics, and will appear if `save_genotyped = true`. Genotypes keep the caller's ploidy, e.g. DRAGEN's haploid calls on male non-PAR X/Y.
 
 The `ensemblvep` subdirectory contains the output after running vep and will appear only if vep is specified in the `tools` parameters.
 
@@ -227,7 +227,7 @@ Every child with at least one parent in the VCF (trios and duos) gets at most on
 | `po_possible_father` | The father's genotype is consistent with transmission, but the mother's genotype is unknown (no call, or not sequenced).                                                                   |
 | `po_unknown`         | The child carries the variant, but the parents' genotypes can't resolve where it came from — for example, neither parent has a usable call (no call, or a call resting on only 1–2 reads). |
 
-Origin is resolved separately depending on the variant's location: autosomal and pseudoautosomal (PAR) sites use one lookup table (proband, father, and mother all diploid); non-PAR X and Y sites use sex-aware tables that account for male hemizygosity. This requires genotypes to be in diploid GT notation — see the [ploidy normalization note](usage.md#starting-with-normalization---step-normalize) in the usage docs, which this tagging depends on for callers (e.g. DRAGEN) that emit true haploid calls on non-PAR X/Y.
+Origin is resolved separately depending on the variant's location: autosomal and pseudoautosomal (PAR) sites use one lookup table (proband, father, and mother all diploid); non-PAR X and Y sites use sex-aware tables that account for male hemizygosity. slivar reads a diploid copy of the genotypes, since some callers (e.g. DRAGEN) emit true haploid calls on non-PAR X/Y; the published VCF keeps the caller's genotypes — see the [parental origin notes](usage.md#parental-origin) in the usage docs.
 
 ### Notes
 

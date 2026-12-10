@@ -1,0 +1,99 @@
+{
+    "trio - intervals": {
+        "content": [
+            {
+                "records": 2905,
+                "samples": [
+                    "NA19238",
+                    "NA19239",
+                    "NA19240"
+                ],
+                "filters": {
+                    "PASS": 2900,
+                    "LowDepth;LowGQ": 5
+                }
+            },
+            "family1.merged.vcf.gz.tbi",
+            [
+                "versions.yml:md5,3addf41fbd70588d7e862fa913615a23"
+            ]
+        ],
+        "timestamp": "2026-12-09T19:40:02.433724601",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "24.10.5"
+        }
+    },
+    "single sample - no intervals": {
+        "content": [
+            {
+                "records": 1886,
+                "samples": [
+                    "NA21118"
+                ],
+                "filters": {
+                    "PASS": 1884,
+                    "LowDepth": 1,
+                    "DRAGENIndelHardQUAL": 1
+                }
+            },
+            [
+                "versions.yml:md5,3addf41fbd70588d7e862fa913615a23"
+            ]
+        ],
+        "timestamp": "2026-12-09T19:40:09.536890291",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "24.10.5"
+        }
+    },
+    "trio - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "family1"
+                        },
+                        "family1.merged.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "family1"
+                        },
+                        "family1.merged.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    "versions.yml:md5,3addf41fbd70588d7e862fa913615a23"
+                ],
+                "tbi": [
+                    [
+                        {
+                            "id": "family1"
+                        },
+                        "family1.merged.vcf.gz.tbi:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "vcf": [
+                    [
+                        {
+                            "id": "family1"
+                        },
+                        "family1.merged.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,3addf41fbd70588d7e862fa913615a23"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T19:39:27.059607842",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "24.10.5"
+        }
+    }
+}
