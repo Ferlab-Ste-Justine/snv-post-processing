@@ -16,6 +16,7 @@ include { VCF_ANNOTATE_ENSEMBLVEP } from '../subworkflows/nf-core/vcf_annotate_e
 include { VEP_RS                  } from '../modules/local/vep_rs/main'
 include { COMBINEGVCFS            } from '../modules/local/combine_gvcfs'
 include { BCFTOOLS_MERGE_GVCFS    } from '../modules/local/bcftools_merge_gvcfs/main'
+include { GVCF_FILTER_TO_FT       } from '../modules/local/gvcf_filter_to_ft/main'
 include { GATK4_GENOTYPEGVCFS     } from '../modules/nf-core/gatk4/genotypegvcfs'
 include { GATK4_VARIANTFILTRATION } from '../modules/nf-core/gatk4/variantfiltration'
 include { ENSEMBLVEP_DOWNLOAD     } from '../modules/nf-core/ensemblvep/download/main'
@@ -148,7 +149,17 @@ workflow SNV_POST_PROCESSING {
             ch_output_from_sanitize_gvcf = ch_vcf_tbi_standardized
         }
 
-        ch_grouped_by_family = ch_output_from_sanitize_gvcf
+        // The merge keeps one FILTER per row, but FORMAT fields per sample: copying each gVCF's
+        // FILTER into FORMAT/FT first keeps each member's own filter (BIOINFO-265).
+        if (mergeGvcfs) {
+            GVCF_FILTER_TO_FT(ch_output_from_sanitize_gvcf)
+            ch_versions = ch_versions.mix(GVCF_FILTER_TO_FT.out.versions)
+            ch_gvcfs_to_group = GVCF_FILTER_TO_FT.out.vcf.join(GVCF_FILTER_TO_FT.out.tbi)
+        } else {
+            ch_gvcfs_to_group = ch_output_from_sanitize_gvcf
+        }
+
+        ch_grouped_by_family = ch_gvcfs_to_group
             //Attach a familyId groupKey so groupTuple knows when each family is complete
             .map{ meta, vcf, tbi -> tuple(groupKey(meta.familyId, meta.sampleSize), meta, vcf, tbi) }
             .groupTuple()

@@ -1,0 +1,64 @@
+name: gvcf_filter_to_ft
+description: |
+  Copy each record's FILTER into FORMAT/FT, in a single-sample gVCF, so that each member keeps
+  their own filter through the family merge (`bcftools merge` keeps one FILTER per row, but
+  FORMAT fields per sample). Fails on a gVCF with more than one sample, or with an FT already.
+  Used by the genotype step with `genotyping_method` 'bcftools_merge' (BIOINFO-265).
+keywords:
+  - bcftools
+  - filter
+  - gvcf
+  - vcf
+tools:
+  - bcftools:
+      description: |
+        BCFtools is a set of utilities that manipulate variant calls in the Variant Call Format
+        (VCF) and its binary counterpart BCF.
+      homepage: http://samtools.github.io/bcftools/
+      documentation: http://samtools.github.io/bcftools/bcftools.html
+      doi: 10.1093/gigascience/giab008
+      identifier: "biotools:bcftools"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'family1.NA19238' ]
+    - gvcf:
+        type: file
+        description: Single-sample gVCF
+        pattern: "*.{vcf,vcf.gz}"
+    - tbi:
+        type: file
+        description: Its tabix index (not read)
+        pattern: "*.vcf.gz.tbi"
+output:
+  - vcf:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'family1.NA19238' ]
+      - "*.vcf.gz":
+          type: file
+          description: The gVCF, with FORMAT/FT set to each record's FILTER
+          pattern: "*.vcf.gz"
+  - tbi:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'family1.NA19238' ]
+      - "*.vcf.gz.tbi":
+          type: file
+          description: Tabix index of the output gVCF
+          pattern: "*.vcf.gz.tbi"
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+authors:
+  - "@jtremblay"
+maintainers:
+  - "@jtremblay"

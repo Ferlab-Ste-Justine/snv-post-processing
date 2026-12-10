@@ -183,10 +183,10 @@ nextflow_pipeline {
 
     test("genotype - all tools, bcftools_merge") {
 
-        // BIOINFO-265: one BCFTOOLS_MERGE_GVCFS per family, single-sample ones included, in
-        // place of COMBINEGVCFS, GATK4_GENOTYPEGVCFS, VQSR and the hard filters. gvcf_filtering
-        // (on by default) doesn't apply: no BCFTOOLS_FILTER or BCFTOOLS_NORM. The rest of the
-        // route is as in "genotype - all tools".
+        // BIOINFO-265: one GVCF_FILTER_TO_FT per sample, then one BCFTOOLS_MERGE_GVCFS per
+        // family, single-sample ones included, in place of COMBINEGVCFS, GATK4_GENOTYPEGVCFS, VQSR
+        // and the hard filters. gvcf_filtering (on by default) doesn't apply: no BCFTOOLS_FILTER or
+        // BCFTOOLS_NORM. The rest of the route is as in "genotype - all tools".
         when {
             params {
                 outdir            = "$outputDir"
@@ -202,6 +202,7 @@ nextflow_pipeline {
                 { assert tasksPerProcess == [
                     writemeta: 1,
                     BCFTOOLS_VIEW: 7,
+                    GVCF_FILTER_TO_FT: 7,
                     BCFTOOLS_MERGE_GVCFS: 4,
                     SPLIT_MULTIALLELICS: 4,
                     ENSEMBLVEP_VEP: 4,

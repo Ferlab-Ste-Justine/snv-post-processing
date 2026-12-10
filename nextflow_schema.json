@@ -275,7 +275,7 @@
                     "description": "How the genotype step builds each family's VCF from its gVCFs.",
                     "enum": ["bcftools_merge", "gatk"],
                     "default": "bcftools_merge",
-                    "help_text": "`bcftools_merge` (default): `bcftools merge -g -m 'all*'` merges each family's gVCFs without re-genotyping, so each member keeps its caller's GT and FILTER (e.g. DRAGEN's), and no VQSR or hard filter runs, for WES and WGS alike. A merged row is PASS when any member is PASS (`-F x`, in conf/modules.config). `gvcf_filtering` doesn't apply to this route. `gatk`: CombineGVCFs and GenotypeGVCFs, then VQSR for WGS or hard filters for WES. See docs/usage.md."
+                    "help_text": "`bcftools_merge` (default): `bcftools merge -g -m 'all*'` merges each family's gVCFs without re-genotyping, so each member keeps its caller's GT and FILTER (e.g. DRAGEN's; each member's FILTER is kept in FORMAT/FT), and no VQSR or hard filter runs, for WES and WGS alike. A merged row is PASS when any member is PASS (`-F x`, in conf/modules.config). `gvcf_filtering` doesn't apply to this route. `gatk`: CombineGVCFs and GenotypeGVCFs, then VQSR for WGS or hard filters for WES. See docs/usage.md."
                 },
                 "step": {
                     "type": "string",

@@ -173,6 +173,7 @@ The steps after it (splitting multi-allelics, VEP, slivar, Exomiser) are the sam
 With `bcftools_merge`, the default:
 
 - **Nothing is re-genotyped or recalibrated.** Each member keeps the GT, GQ, AD and FILTER of its gVCF. A member without a variant at a position gets the genotype of its reference block there (`0/0`, or `./.` when the caller left the block uncalled).
+- **Each member's own FILTER is in `FORMAT/FT`.** Before the merge, `GVCF_FILTER_TO_FT` copies each gVCF record's FILTER into a new `FT` field, which the merge keeps per sample. A member gets the FILTER of their variant record, or of the reference block covering the position (e.g. `LowGQ`), or `.` where their gVCF has no record. Splitting multi-allelics keeps it.
 - **FILTER of a merged row:** PASS when any member is PASS (`-F x`, in `conf/modules.config`). slivar then judges each member on its own GQ and AB. bcftools' default, `-F +`, would also give a row a parent's reference-block filter, often `LowGQ`.
 - **QUAL of a merged row:** the highest of the members'. PL are not recomputed.
 - **The same for WES and WGS:** no VQSR or hard filter runs, so `broad`, the VQSR parameters and `hardFilters` aren't used.

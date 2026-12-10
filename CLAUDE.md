@@ -14,7 +14,7 @@ Nextflow version range: `>=24.10.5, <26.0.0`. Pipeline version is tracked in `ne
 
 The single entry workflow is in `main.nf`, which calls `SNV_POST_PROCESSING` in `workflows/snv_post_processing.nf`. That workflow is gated by the `--step` parameter so the pipeline can be entered at five points:
 
-1. `genotype` (default): standardize input VCFs → `BCFTOOLS_MERGE_GVCFS` (`bcftools merge -g -m 'all*' -F x` per contig, BIOINFO-265), which keeps each member's own GT and FILTER (DRAGEN's). With `--genotyping_method gatk` (the default before BIOINFO-265), standardizing is followed instead by optional gVCF record sanitization → `COMBINEGVCFS` → `GATK4_GENOTYPEGVCFS` → tag artifacts (VQSR for WGS, GATK `VariantFiltration` hard-filtering for WES)
+1. `genotype` (default): standardize input VCFs → `GVCF_FILTER_TO_FT` (copies each gVCF record's FILTER into FORMAT/FT, which the merge keeps per sample) → `BCFTOOLS_MERGE_GVCFS` (`bcftools merge -g -m 'all*' -F x` per contig, BIOINFO-265), which keeps each member's own GT and FILTER (DRAGEN's). With `--genotyping_method gatk` (the default before BIOINFO-265), standardizing is followed instead by optional gVCF record sanitization → `COMBINEGVCFS` → `GATK4_GENOTYPEGVCFS` → tag artifacts (VQSR for WGS, GATK `VariantFiltration` hard-filtering for WES)
 2. `normalize`: starts from filtered VCFs → `SPLIT_MULTIALLELICS` (bcftools norm)
 3. `annotation`: starts from normalized VCFs → VEP (`VCF_ANNOTATE_ENSEMBLVEP`, or `VEP_RS` with `--annotation_method vep_rs`); the Ensembl VEP cache is downloaded via `ENSEMBLVEP_DOWNLOAD` when `--download_cache` is set
 4. `inheritance`: starts from VEP-annotated VCFs → `SLIVAR_INHERITANCE` (tags by mode of inheritance, detects compound heterozygotes). slivar can't read haploid GTs, so it reads a `+fixploidy` diploid copy and its INFO tags are copied back onto the input VCF (`BCFTOOLS_ANNOTATE_RESTORE_PLOIDY`); every output keeps the caller's GTs
@@ -37,7 +37,7 @@ nf-test.config               # nf-test runner config (profile "test")
 workflows/snv_post_processing.nf  # Main SNV_POST_PROCESSING workflow — step gating + inlined stage logic (standardize, gVCF sanitization, artifact tagging, VEP/slivar/exomiser branches); the old helper closures were inlined in v3.0.0 (their names survive only as `ch_output_from_*` channels)
 subworkflows/local/          # sanitize_gvcf_records, vqsr, slivar_inheritance, channel_create_csv, utils_nfcore_snv_post_processing_pipeline
 subworkflows/nf-core/        # utils_nextflow_pipeline, utils_nfcore_pipeline, utils_nfschema_plugin, vcf_annotate_ensemblvep
-modules/local/               # bcftools_merge_gvcfs, combine_gvcfs, exomiser, gatk4/applyvqsr, slivar/{expr,compoundhets}, split_multiallelics, vep_rs
+modules/local/               # bcftools_merge_gvcfs, combine_gvcfs, exomiser, gatk4/applyvqsr, gvcf_filter_to_ft, slivar/{expr,compoundhets}, split_multiallelics, vep_rs
 modules/nf-core/             # bcftools (annotate/filter/norm/view), ensemblvep (vep, download), gatk4 (genotypegvcfs, variantfiltration, variantrecalibrator)
 conf/                        # base.config, modules.config, slivar.config, igenomes.config, test.config, test_full.config
 assets/                      # TestSampleSheet.csv, schema_input.json, slivar-functions.js, exomiser/ (default analysis YAMLs)

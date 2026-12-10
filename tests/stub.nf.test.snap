@@ -327,6 +327,9 @@
                 "EXOMISER": {
                     "exomiser": "14.0.0"
                 },
+                "GVCF_FILTER_TO_FT": {
+                    "bcftools": "1.20"
+                },
                 "SLIVAR_COMPOUNDHETS": {
                     "bcftools": 1.13,
                     "slivar": "0.3.1"
@@ -343,7 +346,7 @@
                 }
             }
         ],
-        "timestamp": "2026-12-10T00:53:04.366409956",
+        "timestamp": "2026-12-10T18:08:21.524001049",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"

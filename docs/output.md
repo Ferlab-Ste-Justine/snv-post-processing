@@ -43,7 +43,7 @@ The `pipeline_info` subdirectory contains details about the pipeline execution a
 
 The `csv` subdirectory includes auto-generated index csv files for each of the analysis steps included. They keep the original output channel structure. They are used by the pipeline to further process/re-start from previously generated output.
 
-The `normalized_genotypes` subdirectory contains the output after running GATK GenotypeGVCFs (or `bcftools merge`, with `genotyping_method` `bcftools_merge`) and splitting multi-allelics, and will appear if `save_genotyped = true`. Genotypes keep the caller's ploidy, e.g. DRAGEN's haploid calls on male non-PAR X/Y.
+The `normalized_genotypes` subdirectory contains the output after running GATK GenotypeGVCFs (or `bcftools merge`, with `genotyping_method` `bcftools_merge`) and splitting multi-allelics, and will appear if `save_genotyped = true`. Genotypes keep the caller's ploidy, e.g. DRAGEN's haploid calls on male non-PAR X/Y. With `bcftools_merge`, `FORMAT/FT` holds each member's own FILTER from their gVCF (their variant record, or the reference block covering the position), since a row's FILTER covers the whole family; the VEP and slivar outputs keep it. Exomiser's own VCF writes it as `.` on rows where every member is PASS. With `publish_all`, the gVCFs with `FT` are in the `gvcf` subdirectory.
 
 The `ensemblvep` subdirectory contains the output after running vep and will appear only if vep is specified in the `tools` parameters.
 

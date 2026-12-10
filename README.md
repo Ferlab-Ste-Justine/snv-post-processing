@@ -23,7 +23,7 @@ The pipeline can be started from different entry points depending on your needs:
 ### Summary:
 
 1. Standardize input vcf files using bcftools view
-2. Merge each family's gVCFs with [bcftools merge](https://samtools.github.io/bcftools/bcftools.html#merge), which keeps each member's own genotypes and filters (e.g. DRAGEN's)
+2. Merge each family's gVCFs with [bcftools merge](https://samtools.github.io/bcftools/bcftools.html#merge), which keeps each member's own genotypes and filters (e.g. DRAGEN's); each member's FILTER is first copied into `FORMAT/FT`, which the merge keeps per sample
 
 Or, with `genotyping_method` `gatk`, step 2 is replaced by:
 

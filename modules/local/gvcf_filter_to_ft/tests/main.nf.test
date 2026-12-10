@@ -1,0 +1,111 @@
+nextflow_process {
+
+    name "Test Process GVCF_FILTER_TO_FT"
+    script "../main.nf"
+    process "GVCF_FILTER_TO_FT"
+
+    tag "modules"
+    tag "modules_local"
+    tag "gvcf_filter_to_ft"
+
+    test("DRAGEN gVCF") {
+
+        // data-test's DRAGEN gVCF (chr22:50-51 Mb), which has no FT of its own.
+        when {
+            process {
+                """
+                input[0] = [ [ id:'family1.NA19238' ],
+                    file("\${projectDir}/data-test/gvcf/NA19238.chr22_50000000-51000000.gvcf.gz", checkIfExists: true),
+                    file("\${projectDir}/data-test/gvcf/NA19238.chr22_50000000-51000000.gvcf.gz.tbi", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            def input   = path("${projectDir}/data-test/gvcf/NA19238.chr22_50000000-51000000.gvcf.gz").linesGzip.findAll { !it.startsWith('#') }.collect { it.split('\t') }
+            def lines   = path(process.out.vcf[0][1]).linesGzip
+            def records = lines.findAll { !it.startsWith('#') }.collect { it.split('\t') }
+            assertAll(
+                { assert process.success },
+                { assert lines.count { it.startsWith('##FORMAT=<ID=FT,Number=1,Type=String,') } == 1 },
+                { assert records.size() == input.size() },
+                // Each record is unchanged but for FT, the last FORMAT key, set to its FILTER.
+                { assert [input, records].transpose().every { before, after ->
+                    after[0..7] == before[0..7] && after[8] == before[8] + ':FT' && after[9].split(':')[-1] == before[6]
+                } },
+                { assert snapshot(
+                    records.collect { it[9].split(':')[-1] }.countBy { it },
+                    file(process.out.tbi[0][1]).name,
+                    process.out.versions
+                ).match() }
+            )
+        }
+    }
+
+    test("short sample columns are padded") {
+
+        // The VCF spec lets a sample column hold fewer values than FORMAT has keys.
+        when {
+            process {
+                """
+                input[0] = [ [ id:'short' ], file("${moduleTestDir}/short_sample_columns.g.vcf", checkIfExists: true), [] ]
+                """
+            }
+        }
+
+        then {
+            def records = path(process.out.vcf[0][1]).linesGzip.findAll { !it.startsWith('#') }.collect { it.split('\t') }
+            assertAll(
+                { assert process.success },
+                { assert records.collect { it[8] } == ['GT:AD:GQ:FT'] * 3 },
+                { assert records.collect { it[9] } == ['0/1:3,4,0:40:PASS', '0/0:.:.:LowGQ', '.:.:.:.'] }
+            )
+        }
+    }
+
+    test("two samples - fails") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'two' ], file("${moduleTestDir}/two_samples.g.vcf", checkIfExists: true), [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.stdout.any { it.contains('has 2 samples, expected 1') } }
+            )
+        }
+    }
+
+    test("DRAGEN gVCF - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'family1.NA19238' ],
+                    file("\${projectDir}/data-test/gvcf/NA19238.chr22_50000000-51000000.gvcf.gz", checkIfExists: true),
+                    file("\${projectDir}/data-test/gvcf/NA19238.chr22_50000000-51000000.gvcf.gz.tbi", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(
+                    file(process.out.vcf[0][1]).name,
+                    file(process.out.tbi[0][1]).name,
+                    process.out.versions
+                ).match() }
+            )
+        }
+    }
+}
