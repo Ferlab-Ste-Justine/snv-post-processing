@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Fixed`
 
 - [#128](https://github.com/Ferlab-Ste-Justine/snv-post-processing/pull/128) BIOINFO-266: Outside trios, a compound het could pair a variant that the sample carrying it had only a weak call for. The `het_side` input of `slivar compound-hets` was set per family: once one affected member had a good het call at a variant, slivar listed it for every affected member. A child whose own call there was weak (few alt reads, low GQ) could then get a pair with it, while the Radiant ETL drops that call, leaving the child's pair without its partner. `het_side` is now set per sample (`--sample-expr sample_het_side(sample)` in `conf/slivar.config`), from the sample's own call; the family rules don't change (no `het_side` in a family with a trio, none where an unaffected parent is hom-alt). Only families with at least two affected members and no trio are affected. See the new `comphet-two_affected` test in `subworkflows/local/slivar_inheritance/tests`.
+- [#128](https://github.com/Ferlab-Ste-Justine/snv-post-processing/pull/128) BIOINFO-266: In the Nextflow log, `EXOMISER` tasks now show their family ID, like the other steps, instead of a task number (`EXOMISER (CA610)`, not `EXOMISER (1)`).
 
 ## [v4.0.0 - 2026-11-30]
 
