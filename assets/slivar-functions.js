@@ -207,13 +207,20 @@ function has_affected_of_sex(fam, sex) {
   return false;
 }
 
-// True iff any affected family member is hq-het. Used by moi_het_side.
-function proband_het(fam) {
-  for (var i=0; i<fam.length; i++) {
-    var s = fam[i];
-    if (s.affected && s.het && hq1(s)) return true;
+// --sample-expr gets one sample, not its family: collect the members linked to
+// it through mom, dad and kids (the whole family, when the pedigree is connected).
+function family_of(s) {
+  var fam = [], seen = {}, todo = [s];
+  while (todo.length > 0) {
+    var m = todo.pop();
+    if (seen[m.id]) continue;
+    seen[m.id] = true;
+    fam.push(m);
+    if ("mom" in m) todo.push(m.mom);
+    if ("dad" in m) todo.push(m.dad);
+    if (has_kids_in_fam(m)) todo = todo.concat(m.kids);
   }
-  return false;
+  return fam;
 }
 
 // True iff any UNAFFECTED PARENT in the family is hom_alt. Used to drop
@@ -232,7 +239,7 @@ function present_parent_hom_alt(fam) {
 
 // True iff the affected proband has both parents in the family. Used to
 // route compound-hets: trios use --trio comphet_side (transmission-aware);
-// everything else uses moi_het_side.
+// everything else uses sample_het_side.
 function proband_has_both_parents(fam) {
   for (var i=0; i<fam.length; i++) {
     var s = fam[i];
@@ -299,15 +306,19 @@ function moi_upd(fam) {
   return false;
 }
 
-// Compound-het sides for non-trio families. Trios use comphet_side(kid, mom, dad)
-// via slivar's --trio (transmission-aware). Everything else (duos, solos,
-// single-parent + sib, sibship-only) goes here:
-//   * any hq het in an affected family member
+// Compound-het side for one sample of a non-trio family. Trios use
+// comphet_side(kid, mom, dad) via slivar's --trio (transmission-aware). Everything
+// else (duos, solos, single-parent + sib, sibship-only) goes here:
+//   * the sample is affected and an hq het itself. Judged per sample (BIOINFO-266):
+//     as a family-expr, one affected member's good call made the variant a side for
+//     every affected member, so another member's weak call at it could pair.
 //   * dropped if any unaffected parent is hom_alt (clinical heuristic,
 //     parallels the trio rule)
-function moi_het_side(fam) {
+function sample_het_side(s) {
+  if (!(s.affected && s.het && hq1(s))) return false;
+  var fam = family_of(s);
   if (proband_has_both_parents(fam)) return false;     // trios -> use comphet_side instead
-  return !present_parent_hom_alt(fam) && proband_het(fam);
+  return !present_parent_hom_alt(fam);
 }
 
 // Family structure is enough to confirm X-linked recessive when either we have
@@ -335,8 +346,8 @@ function x_recessive_provable(fam) {
 // x_recessive (needs both parents OR male proband with mom) can fire here
 // without sufficient structural proof.
 //
-// NOTE: the comphet pathway is intentionally NOT included here. The previous
-// `moi_het_side(fam)` clause fired BEFORE slivar compound-hets had paired
+// NOTE: the comphet pathway is intentionally NOT included here. A previous
+// het_side clause fired BEFORE slivar compound-hets had paired
 // anything, setting `candidate` on every hq het in an affected non-trio
 // member (~thousands per duo). Most never paired into a comphet, leaving
 // orphan candidate tags with no MoI partner in the published VCF. Restoring
