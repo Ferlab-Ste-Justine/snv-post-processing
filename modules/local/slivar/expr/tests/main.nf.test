@@ -173,7 +173,7 @@ nextflow_process {
                 args_modules = [
                     "--info 'variant.FILTER == \"PASS\" && variant.ALT[0] != \"*\" && INFO.impactful'",
                     "--trio 'comphet_side:comphet_side(kid, mom, dad)'",
-                    "--family-expr 'het_side:moi_het_side(fam)'",
+                    "--sample-expr 'het_side:sample_het_side(sample)'",
                     "--sample-expr \"po_denovo:sample_parental_origin(variant.CHROM, variant.POS, sample) == 'DENOVO'\"",
                     "--sample-expr \"po_mother:sample_parental_origin(variant.CHROM, variant.POS, sample) == 'MOTHER'\"",
                     "--sample-expr \"po_father:sample_parental_origin(variant.CHROM, variant.POS, sample) == 'FATHER'\"",

@@ -1,4 +1,5 @@
 process EXOMISER {
+    tag "$meta.familyId"
 
     label 'process_medium'
 

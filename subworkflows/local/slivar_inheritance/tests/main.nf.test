@@ -148,6 +148,58 @@ nextflow_workflow {
         }
     }
 
+    test("comphet-two_affected") {
+        // Outside trios, a compound-het side is judged on the sample's own call
+        // (BIOINFO-266). Before, a variant was a side for every affected member as
+        // soon as one of them had a good het call there, so a weak call could pair.
+        //   D1, affected mother and daughter (a duo):
+        //     chr1:1000  GENE7  mother good het, daughter weak het (2 alt reads, GQ 15)
+        //     chr1:2000  GENE7  daughter good het, mother hom-ref
+        //     chr1:3000  GENE7  same               -> no pair: 1000 isn't the daughter's side,
+        //                                             and 2000 + 3000 aren't from the mother
+        //     chr1:4000  GENE8  both good het
+        //     chr1:5000  GENE8  daughter good het, mother hom-ref -> pairs with 4000
+        //   D2, a trio whose mother is affected too:
+        //     chr1:6000/7000  GENE9  mother good het -> no pair: no non-trio side in a
+        //                            family with a trio, as before
+        when {
+            params {
+                outdir = "$outputDir"
+                slivar_gnomad_gnotate = null
+            }
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'two_affected' ],
+                    file("\${projectDir}/subworkflows/local/slivar_inheritance/tests/fixtures/two_affected.vcf.gz", checkIfExists: true),
+                    file("\${projectDir}/subworkflows/local/slivar_inheritance/tests/fixtures/two_affected.vcf.gz.tbi", checkIfExists: true),
+                    file("\${projectDir}/subworkflows/local/slivar_inheritance/tests/fixtures/two_affected.ped", checkIfExists: true)
+                ])
+                input[1] = []
+                input[2] = []
+                input[3] = []
+                input[4] = file("\${projectDir}/assets/slivar-functions.js", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def records = path(workflow.out.vcf_tbi.get(0).get(1)).linesGzip.findAll { !it.startsWith('#') }
+            // "CHROM:POS" -> slivar_comphet values
+            def comphetAt = records.findAll { it.contains('slivar_comphet=') }.collectEntries { line ->
+                def cols = line.split('\t')
+                [ ("${cols[0]}:${cols[1]}".toString()): cols[7].split(';').find { it.startsWith('slivar_comphet=') }.split('=', 2)[1].split(',') as List ]
+            }
+
+            assertAll(
+                { assert workflow.success },
+                { assert records.size() == 7 },
+                { assert comphetAt.keySet() == ['chr1:4000', 'chr1:5000'] as Set },
+                { assert comphetAt.values().flatten().every { it.startsWith('d1kid/GENE8/') } }
+            )
+        }
+    }
+
     test("moi_tags-absent_parent") {
         // The pipeline rejects such PEDs before this subworkflow runs
         // (validatePedAgainstVcf, BIOINFO-240); this test keeps the JS helpers safe
