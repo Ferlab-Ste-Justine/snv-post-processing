@@ -1,0 +1,35 @@
+{
+    "DRAGEN gVCF": {
+        "content": [
+            {
+                "PASS": 49978,
+                "LowGQ": 7528,
+                "LowDepth;LowGQ": 21,
+                "LowDepth": 28
+            },
+            "family1.NA19238.ft.g.vcf.gz.tbi",
+            [
+                "versions.yml:md5,9eb2d99c06133bc8d2f177c8a6b78bed"
+            ]
+        ],
+        "timestamp": "2026-12-10T18:05:44.55829585",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "24.10.5"
+        }
+    },
+    "DRAGEN gVCF - stub": {
+        "content": [
+            "family1.NA19238.ft.g.vcf.gz",
+            "family1.NA19238.ft.g.vcf.gz.tbi",
+            [
+                "versions.yml:md5,9eb2d99c06133bc8d2f177c8a6b78bed"
+            ]
+        ],
+        "timestamp": "2026-12-10T18:06:04.323655483",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "24.10.5"
+        }
+    }
+}

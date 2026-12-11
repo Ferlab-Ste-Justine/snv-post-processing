@@ -74,6 +74,10 @@ nextflow_workflow {
                 { assert moiAt('chrX:3000000') == ['x_linked_recessive', 'x_linked_dominant'] as Set },
                 { assert moiAt('chr1:2000') == ['autosomal_dominant', 'uniparental_disomy'] as Set },
                 { assert moiAt('chrX:3100000') == ['x_linked_recessive_denovo', 'x_linked_recessive'] as Set },
+                // C4's males (c4kid, c4dad) are haploid on chrX, as DRAGEN writes them: slivar
+                // reads a diploid copy (the tags above), and the output keeps the haploid GTs.
+                { assert line('chrX:3100000').split('\t')[18..19].collect { it.split(':')[0] } == ['1', '0'] },
+                { assert line('chrX:3300000').split('\t')[18..19].collect { it.split(':')[0] } == ['1', '0'] },
                 // SLIVAR_COMPOUNDHETS reads the de novo side as denovo_side: the de
                 // novo at 4000 pairs with c5kid's inherited het at 6000. If its
                 // --sample-field fell out of sync with the SLIVAR_EXPR tag name, slivar

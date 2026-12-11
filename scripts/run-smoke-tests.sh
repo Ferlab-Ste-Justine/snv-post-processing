@@ -7,9 +7,9 @@
 # than nf-test's ephemeral per-test directories.
 #
 # Requires:
-#   - Docker running
+#   - Docker running (run 4 pulls broadinstitute/gatk:4.5.0.0, 6.3 GB unpacked)
 #   - data-test/ synced locally, e.g.:
-#       aws s3 cp s3://ferlab-public-dataset/nextflow/snv-post-processing/V7/data-test data-test --recursive
+#       aws s3 cp s3://ferlab-public-dataset/nextflow/snv-post-processing/V8/data-test data-test --recursive
 #
 # Existing output directories are left alone (not wiped) so you can diff
 # against a previous run; use `nextflow clean -f` or remove them yourself
@@ -29,7 +29,7 @@ require docker
 
 if [ ! -d data-test ]; then
     echo "ERROR: data-test/ not found. Sync it first -- see CLAUDE.md's 'Test dataset' section:" >&2
-    echo "  aws s3 cp s3://ferlab-public-dataset/nextflow/snv-post-processing/V7/data-test data-test --recursive" >&2
+    echo "  aws s3 cp s3://ferlab-public-dataset/nextflow/snv-post-processing/V8/data-test data-test --recursive" >&2
     exit 1
 fi
 
@@ -40,17 +40,22 @@ fi
 
 step() { echo; echo "==> $1"; }
 
-step "[1/3] debug + test profile -> ./results_debug"
+step "[1/4] debug + test profile -> ./results_debug"
 nextflow run . -profile debug,test,docker --outdir ./results_debug
 
-step "[2/3] test profile -> ./results_test"
+step "[2/4] test profile (genotyping_method bcftools_merge, the default) -> ./results_test"
 nextflow run . -profile test,docker --outdir ./results_test
 
-step "[3/3] VEP merged-cache check (--tools vep --vep_annotation merged) -> ./results_merged_check"
+step "[3/4] VEP merged-cache check (--tools vep --vep_annotation merged) -> ./results_merged_check"
 nextflow run . -profile test,docker \
     --tools vep \
     --vep_annotation merged \
     --outdir results_merged_check
 
+step "[4/4] GATK route (--genotyping_method gatk: CombineGVCFs, GenotypeGVCFs, VQSR or hard filters) -> ./results_gatk"
+nextflow run . -profile test,docker \
+    --genotyping_method gatk \
+    --outdir results_gatk
+
 echo
-echo "Smoke runs complete. Inspect ./results_debug, ./results_test, ./results_merged_check."
+echo "Smoke runs complete. Inspect ./results_debug, ./results_test, ./results_merged_check, ./results_gatk."

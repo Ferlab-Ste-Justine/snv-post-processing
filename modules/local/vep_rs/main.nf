@@ -1,8 +1,7 @@
 // vep-rs (https://github.com/natera-open-source/vep-rs): a Rust reimplementation of Ensembl VEP
-// that takes the same flags and writes the same VCF. Development only (BIOINFO-263): it runs
-// beside ENSEMBLVEP_VEP when params.vep_rs is set, with the same ext.args (conf/modules.config),
-// so the two outputs can be compared with scripts/compare_vep_outputs.py. Nothing downstream
-// reads its output.
+// that takes the same flags and writes the same VCF. It runs in place of ENSEMBLVEP_VEP when
+// params.annotation_method is 'vep_rs' (BIOINFO-265), with the same ext.args (conf/modules.config).
+// Compare the two tools' outputs with scripts/compare_vep_outputs.py.
 //
 // The nf-core ensemblvep/vep module can't run this image as is: it reports versions with
 // `perl -MMath::CDF`, which the image lacks. The command below is otherwise the same.

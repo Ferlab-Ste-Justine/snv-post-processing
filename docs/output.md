@@ -43,7 +43,7 @@ The `pipeline_info` subdirectory contains details about the pipeline execution a
 
 The `csv` subdirectory includes auto-generated index csv files for each of the analysis steps included. They keep the original output channel structure. They are used by the pipeline to further process/re-start from previously generated output.
 
-The `normalized_genotypes` subdirectory contains the output after running GATK GenotypeGVCFs, splitting multi-allelics, and normalizing genotype ploidy (`bcftools +fixploidy`, forcing diploid GT notation on hemizygous non-PAR X/Y calls) and will appear if `save_genotyped = true`.
+The `normalized_genotypes` subdirectory contains the output after running GATK GenotypeGVCFs (or `bcftools merge`, with `genotyping_method` `bcftools_merge`) and splitting multi-allelics, and will appear if `save_genotyped = true`. Genotypes keep the caller's ploidy, e.g. DRAGEN's haploid calls on male non-PAR X/Y. With `bcftools_merge`, `FORMAT/FT` holds each member's own FILTER from their gVCF (their variant record, or the reference block covering the position), since a row's FILTER covers the whole family; the VEP and slivar outputs keep it. Exomiser's own VCF writes it as `.` on rows where every member is PASS. With `publish_all`, the gVCFs with `FT` are in the `gvcf` subdirectory.
 
 The `ensemblvep` subdirectory contains the output after running vep and will appear only if vep is specified in the `tools` parameters.
 
@@ -118,14 +118,7 @@ Note that, if vep is not specified in the `tools` parameter, the vep step will n
 By default, VEP output is saved in the `ensemblvep` subfolder within the main output directory. To save the output to a different location, use the `vep_outdir` parameter.
 In this case, the .vcf.gz and .vcf.gz.tbi files will be saved at the root of the specified location.
 
-### vep-rs (development only): vep_rs
-
-With `vep_rs` set, the `vep_rs` subdirectory holds the vep-rs annotation of the same input, for comparison with Ensembl VEP's (see [docs/usage.md](usage.md#vep-rs-development-only)):
-
-- `variants.<FAMILY_ID>.snv.vep_rs.vcf.gz` and its `.tbi`;
-- `variants.<FAMILY_ID>.snv.vep_rs.vcf.gz_warnings.txt`, when vep-rs wrote warnings.
-
-It is always under the main output directory, even with `vep_outdir`, and no CSV manifest lists it.
+With `annotation_method` `vep_rs`, vep-rs's VCFs are published here under the same names (see [docs/usage.md](usage.md#annotation-tool-ensembl-vep-or-vep-rs)), with a `variants.<FAMILY_ID>.snv.vep.vcf.gz_warnings.txt` when vep-rs wrote warnings. Their header has a `##vep-rs` line naming its version.
 
 ## Slivar Step: slivar
 
@@ -227,7 +220,7 @@ Every child with at least one parent in the VCF (trios and duos) gets at most on
 | `po_possible_father` | The father's genotype is consistent with transmission, but the mother's genotype is unknown (no call, or not sequenced).                                                                   |
 | `po_unknown`         | The child carries the variant, but the parents' genotypes can't resolve where it came from — for example, neither parent has a usable call (no call, or a call resting on only 1–2 reads). |
 
-Origin is resolved separately depending on the variant's location: autosomal and pseudoautosomal (PAR) sites use one lookup table (proband, father, and mother all diploid); non-PAR X and Y sites use sex-aware tables that account for male hemizygosity. This requires genotypes to be in diploid GT notation — see the [ploidy normalization note](usage.md#starting-with-normalization---step-normalize) in the usage docs, which this tagging depends on for callers (e.g. DRAGEN) that emit true haploid calls on non-PAR X/Y.
+Origin is resolved separately depending on the variant's location: autosomal and pseudoautosomal (PAR) sites use one lookup table (proband, father, and mother all diploid); non-PAR X and Y sites use sex-aware tables that account for male hemizygosity. slivar reads a diploid copy of the genotypes, since some callers (e.g. DRAGEN) emit true haploid calls on non-PAR X/Y; the published VCF keeps the caller's genotypes — see the [parental origin notes](usage.md#parental-origin) in the usage docs.
 
 ### Notes
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Converts an Ensembl VEP offline cache into the JSON cache vep-rs reads (vep_rs_cache,
-# BIOINFO-263, development only). vep-rs can't read Ensembl VEP's Storable cache, and its own
-# builder can't make a merged (Ensembl + RefSeq) cache, so converting ours is the only way to
+# Converts an Ensembl VEP offline cache into the JSON cache vep-rs reads (vep_rs_cache, used
+# with annotation_method vep_rs; BIOINFO-263). vep-rs can't read Ensembl VEP's Storable cache,
+# and its own builder can't make a merged (Ensembl + RefSeq) cache, so converting ours is the only way to
 # get the same transcripts as Ensembl VEP.
 #
 # Usage:

@@ -1,0 +1,131 @@
+nextflow_process {
+
+    name "Test Process BCFTOOLS_MERGE_GVCFS"
+    script "../main.nf"
+    process "BCFTOOLS_MERGE_GVCFS"
+
+    tag "modules"
+    tag "modules_local"
+    tag "bcftools_merge_gvcfs"
+
+    // data-test's DRAGEN gVCFs (chr22:50-51 Mb). conf/modules.config adds -F x.
+    // Each test snapshots a summary of the records: their count, the sample columns, and
+    // how many carry each FILTER value.
+
+    test("trio - intervals") {
+
+        when {
+            process {
+                """
+                // Not in sample order: the module sorts its inputs, so the columns are.
+                input[0] = [ [ id:'family1' ],
+                    [
+                        file("\${projectDir}/data-test/gvcf/NA19240.chr22_50000000-51000000.gvcf.gz", checkIfExists: true),
+                        file("\${projectDir}/data-test/gvcf/NA19238.chr22_50000000-51000000.gvcf.gz", checkIfExists: true),
+                        file("\${projectDir}/data-test/gvcf/NA19239.chr22_50000000-51000000.gvcf.gz", checkIfExists: true)
+                    ],
+                    [
+                        file("\${projectDir}/data-test/gvcf/NA19240.chr22_50000000-51000000.gvcf.gz.tbi", checkIfExists: true),
+                        file("\${projectDir}/data-test/gvcf/NA19238.chr22_50000000-51000000.gvcf.gz.tbi", checkIfExists: true),
+                        file("\${projectDir}/data-test/gvcf/NA19239.chr22_50000000-51000000.gvcf.gz.tbi", checkIfExists: true)
+                    ]
+                ]
+                input[1] = [ [ id:'reference' ],
+                    file("\${projectDir}/data-test/reference/Homo_sapiens_assembly38/chr22/chr22.fa", checkIfExists: true),
+                    file("\${projectDir}/data-test/reference/Homo_sapiens_assembly38/chr22/chr22.fa.fai", checkIfExists: true)
+                ]
+                input[2] = file("\${projectDir}/data-test/reference/broad/testInterval22.list", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def lines   = path(process.out.vcf[0][1]).linesGzip
+            def records = lines.findAll { !it.startsWith('#') }
+            assertAll(
+                { assert process.success },
+                // gVCF blocks and <NON_REF> alleles are gone: only variant rows remain
+                { assert !records.any { it.split('\t')[4].contains('<') } },
+                { assert snapshot(
+                    [
+                        records: records.size(),
+                        samples: lines.find { it.startsWith('#CHROM') }.split('\t').drop(9),
+                        filters: records.collect { it.split('\t')[6] }.countBy { it }
+                    ],
+                    file(process.out.tbi[0][1]).name,
+                    process.out.versions
+                ).match() }
+            )
+        }
+    }
+
+    test("single sample - no intervals") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'family4' ],
+                    [ file("\${projectDir}/data-test/gvcf/NA21118.chr22_50000000-51000000.gvcf.gz", checkIfExists: true) ],
+                    [ file("\${projectDir}/data-test/gvcf/NA21118.chr22_50000000-51000000.gvcf.gz.tbi", checkIfExists: true) ]
+                ]
+                input[1] = [ [ id:'reference' ],
+                    file("\${projectDir}/data-test/reference/Homo_sapiens_assembly38/chr22/chr22.fa", checkIfExists: true),
+                    file("\${projectDir}/data-test/reference/Homo_sapiens_assembly38/chr22/chr22.fa.fai", checkIfExists: true)
+                ]
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            def lines   = path(process.out.vcf[0][1]).linesGzip
+            def records = lines.findAll { !it.startsWith('#') }
+            assertAll(
+                { assert process.success },
+                { assert !records.any { it.split('\t')[4].contains('<') } },
+                { assert snapshot(
+                    [
+                        records: records.size(),
+                        samples: lines.find { it.startsWith('#CHROM') }.split('\t').drop(9),
+                        filters: records.collect { it.split('\t')[6] }.countBy { it }
+                    ],
+                    process.out.versions
+                ).match() }
+            )
+        }
+    }
+
+    test("trio - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'family1' ],
+                    [
+                        file("\${projectDir}/data-test/gvcf/NA19238.chr22_50000000-51000000.gvcf.gz", checkIfExists: true),
+                        file("\${projectDir}/data-test/gvcf/NA19239.chr22_50000000-51000000.gvcf.gz", checkIfExists: true)
+                    ],
+                    [
+                        file("\${projectDir}/data-test/gvcf/NA19238.chr22_50000000-51000000.gvcf.gz.tbi", checkIfExists: true),
+                        file("\${projectDir}/data-test/gvcf/NA19239.chr22_50000000-51000000.gvcf.gz.tbi", checkIfExists: true)
+                    ]
+                ]
+                input[1] = [ [ id:'reference' ],
+                    file("\${projectDir}/data-test/reference/Homo_sapiens_assembly38/chr22/chr22.fa", checkIfExists: true),
+                    file("\${projectDir}/data-test/reference/Homo_sapiens_assembly38/chr22/chr22.fa.fai", checkIfExists: true)
+                ]
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}

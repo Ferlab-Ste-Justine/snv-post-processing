@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Compare the CSQ annotations of an Ensembl VEP VCF with a vep-rs VCF.
 
-Both VCFs must come from the same input VCF (the pipeline's --vep_rs run writes
-them side by side). Variants are matched on CHROM, POS, REF and ALT, and CSQ
-entries on (Allele, Feature_type, Feature). Prints a Markdown report:
+Both VCFs must come from the same input VCF: run the pipeline twice, with
+--annotation_method ensembl_vep and vep_rs. Variants are matched on CHROM, POS,
+REF and ALT, and CSQ entries on (Allele, Feature_type, Feature). Prints a
+Markdown report:
 
 - how many variants match on every CSQ field, and whether the rest of each
   record (QUAL, FILTER, the other INFO fields, genotypes) is unchanged;

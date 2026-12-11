@@ -8,9 +8,6 @@
                 "BCFTOOLS_NORM": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
-                },
                 "BCFTOOLS_VIEW": {
                     "bcftools": 1.2
                 },
@@ -63,9 +60,6 @@
                 "BCFTOOLS_NORM": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
-                },
                 "BCFTOOLS_VIEW": {
                     "bcftools": 1.2
                 },
@@ -113,9 +107,6 @@
                 "BCFTOOLS_NORM": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
-                },
                 "BCFTOOLS_VIEW": {
                     "bcftools": 1.2
                 },
@@ -157,85 +148,18 @@
             "nextflow": "24.10.5"
         }
     },
-    "genotype - all tools, vep_rs beside VEP": {
-        "content": [
-            {
-                "BCFTOOLS_ANNOTATE": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_FILTER": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_NORM": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
-                },
-                "BCFTOOLS_VIEW": {
-                    "bcftools": 1.2
-                },
-                "COMBINEGVCFS": {
-                    "gatk4": "4.5.0.0"
-                },
-                "ENSEMBLVEP_VEP": {
-                    "ensemblvep": 114.2,
-                    "perl-math-cdf": 0.1,
-                    "tabix": 1.9
-                },
-                "EXOMISER": {
-                    "exomiser": "14.0.0"
-                },
-                "GATK4_APPLYVQSR_INDEL": {
-                    "gatk4": "4.5.0.0"
-                },
-                "GATK4_APPLYVQSR_SNP": {
-                    "gatk4": "4.5.0.0"
-                },
-                "GATK4_GENOTYPEGVCFS": {
-                    "gatk4": "4.5.0.0"
-                },
-                "GATK4_VARIANTFILTRATION": {
-                    "gatk4": "4.5.0.0"
-                },
-                "GATK4_VARIANTRECALIBRATOR_INDEL": {
-                    "gatk4": "4.5.0.0"
-                },
-                "GATK4_VARIANTRECALIBRATOR_SNP": {
-                    "gatk4": "4.5.0.0"
-                },
-                "SLIVAR_COMPOUNDHETS": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
-                },
-                "SLIVAR_EXPR": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
-                },
-                "SPLIT_MULTIALLELICS": {
-                    "bcftools": "1.20"
-                },
-                "VEP_RS": {
-                    "tabix": "1.21",
-                    "vep-rs": "1.1.0"
-                },
-                "Workflow": {
-                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
-                }
-            }
-        ],
-        "timestamp": "2026-12-03T16:41:38.022171571",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "24.10.5"
-        }
-    },
     "step inheritance": {
         "content": [
             {
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
                 },
+                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_PLUGINFIXPLOIDY": {
+                    "bcftools": "1.23.1"
+                },
                 "SLIVAR_COMPOUNDHETS": {
                     "bcftools": 1.13,
                     "slivar": "0.3.1"
@@ -249,7 +173,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:53:25.909399983",
+        "timestamp": "2026-12-10T00:54:27.914414678",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"
@@ -263,9 +187,6 @@
                 },
                 "BCFTOOLS_NORM": {
                     "bcftools": 1.2
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
                 },
                 "BCFTOOLS_VIEW": {
                     "bcftools": 1.2
@@ -312,6 +233,9 @@
         "content": [
             {
                 "BCFTOOLS_ANNOTATE": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
                     "bcftools": 1.2
                 },
                 "BCFTOOLS_FILTER": {
@@ -377,11 +301,68 @@
             "nextflow": "24.10.5"
         }
     },
+    "genotype - all tools, bcftools_merge": {
+        "content": [
+            {
+                "BCFTOOLS_ANNOTATE": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_MERGE_GVCFS": {
+                    "bcftools": "1.20"
+                },
+                "BCFTOOLS_PLUGINFIXPLOIDY": {
+                    "bcftools": "1.23.1"
+                },
+                "BCFTOOLS_VIEW": {
+                    "bcftools": 1.2
+                },
+                "ENSEMBLVEP_VEP": {
+                    "ensemblvep": 114.2,
+                    "perl-math-cdf": 0.1,
+                    "tabix": 1.9
+                },
+                "EXOMISER": {
+                    "exomiser": "14.0.0"
+                },
+                "GVCF_FILTER_TO_FT": {
+                    "bcftools": "1.20"
+                },
+                "SLIVAR_COMPOUNDHETS": {
+                    "bcftools": 1.13,
+                    "slivar": "0.3.1"
+                },
+                "SLIVAR_EXPR": {
+                    "bcftools": 1.13,
+                    "slivar": "0.3.1"
+                },
+                "SPLIT_MULTIALLELICS": {
+                    "bcftools": "1.20"
+                },
+                "Workflow": {
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
+                }
+            }
+        ],
+        "timestamp": "2026-12-10T18:08:21.524001049",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "24.10.5"
+        }
+    },
     "step annotation - all tools, exomiser from the input VCFs": {
         "content": [
             {
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
+                },
+                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_PLUGINFIXPLOIDY": {
+                    "bcftools": "1.23.1"
                 },
                 "ENSEMBLVEP_VEP": {
                     "ensemblvep": 114.2,
@@ -404,7 +385,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:52:58.473264338",
+        "timestamp": "2026-12-10T00:53:45.34352807",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"
@@ -414,6 +395,9 @@
         "content": [
             {
                 "BCFTOOLS_ANNOTATE": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
                     "bcftools": 1.2
                 },
                 "BCFTOOLS_PLUGINFIXPLOIDY": {
@@ -443,7 +427,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:52:43.558964318",
+        "timestamp": "2026-12-10T00:53:25.031540221",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"
@@ -453,6 +437,9 @@
         "content": [
             {
                 "BCFTOOLS_ANNOTATE": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
                     "bcftools": 1.2
                 },
                 "BCFTOOLS_FILTER": {
@@ -518,9 +505,6 @@
                 "BCFTOOLS_NORM": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
-                },
                 "BCFTOOLS_VIEW": {
                     "bcftools": 1.2
                 },
@@ -550,11 +534,88 @@
             "nextflow": "24.10.5"
         }
     },
+    "genotype - all tools, annotation_method vep_rs": {
+        "content": [
+            {
+                "BCFTOOLS_ANNOTATE": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_FILTER": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_NORM": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_PLUGINFIXPLOIDY": {
+                    "bcftools": "1.23.1"
+                },
+                "BCFTOOLS_VIEW": {
+                    "bcftools": 1.2
+                },
+                "COMBINEGVCFS": {
+                    "gatk4": "4.5.0.0"
+                },
+                "EXOMISER": {
+                    "exomiser": "14.0.0"
+                },
+                "GATK4_APPLYVQSR_INDEL": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_APPLYVQSR_SNP": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_GENOTYPEGVCFS": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_VARIANTFILTRATION": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_VARIANTRECALIBRATOR_INDEL": {
+                    "gatk4": "4.5.0.0"
+                },
+                "GATK4_VARIANTRECALIBRATOR_SNP": {
+                    "gatk4": "4.5.0.0"
+                },
+                "SLIVAR_COMPOUNDHETS": {
+                    "bcftools": 1.13,
+                    "slivar": "0.3.1"
+                },
+                "SLIVAR_EXPR": {
+                    "bcftools": 1.13,
+                    "slivar": "0.3.1"
+                },
+                "SPLIT_MULTIALLELICS": {
+                    "bcftools": "1.20"
+                },
+                "VEP_RS": {
+                    "tabix": "1.21",
+                    "vep-rs": "1.1.0"
+                },
+                "Workflow": {
+                    "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
+                }
+            }
+        ],
+        "timestamp": "2026-12-10T14:12:58.458136224",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "24.10.5"
+        }
+    },
     "step annotation - all tools, exomiser from VEP": {
         "content": [
             {
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
+                },
+                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
+                    "bcftools": 1.2
+                },
+                "BCFTOOLS_PLUGINFIXPLOIDY": {
+                    "bcftools": "1.23.1"
                 },
                 "ENSEMBLVEP_VEP": {
                     "ensemblvep": 114.2,
@@ -577,7 +638,7 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:53:13.143331652",
+        "timestamp": "2026-12-10T00:54:05.786290642",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"

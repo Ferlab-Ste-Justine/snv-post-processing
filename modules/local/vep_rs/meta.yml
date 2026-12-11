@@ -1,8 +1,8 @@
 name: vep_rs
 description: |
   Annotate a VCF with vep-rs, a Rust reimplementation of Ensembl VEP, from a JSON cache.
-  Development only: the pipeline runs it beside Ensembl VEP when `vep_rs` is set, with the same
-  options, so the two outputs can be compared. Nothing downstream reads its output.
+  The pipeline runs it in place of Ensembl VEP when `annotation_method` is `vep_rs`, with the
+  same options and under the same output names.
 keywords:
   - annotation
   - vep
