@@ -134,8 +134,9 @@ function parents_x_dn_or_homref(s) {
 }
 
 function segregating_denovo_x(s) {
+  if (!hq1(s, true)) return false;
   if (s.sex == "female") {
-    if (s.affected) return s.het && hq1(s) && parents_x_dn_or_homref(s);
+    if (s.affected) return s.het && parents_x_dn_or_homref(s);
     return s.hom_ref;
   }
   if (s.sex == "male") {

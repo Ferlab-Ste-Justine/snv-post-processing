@@ -200,6 +200,51 @@ nextflow_workflow {
         }
     }
 
+    test("moi_tags-x_denovo_quality") {
+        // An X de novo needs a good call in every member, as an autosomal one does.
+        // Two trios with unaffected parents, one with an affected son (XS) and one with an
+        // affected daughter (XD); every record is a de novo by genotype, and each but the
+        // first has one weak call:
+        //   chrX:3000000  all good                     -> tagged
+        //   chrX:3100000  father 0, GQ 5               -> no tag
+        //   chrX:3200000  father 0, 2 reads            -> no tag
+        //   chrX:3300000  father 0, 8 reads, GQ 15     -> tagged: males need GQ 10 on X, not 20
+        //   chrX:3400000  mother 0/0, 8 reads, GQ 15   -> no tag
+        //   chrX:3500000  child, 2 reads, GQ 5         -> no tag
+        when {
+            params {
+                outdir = "$outputDir"
+                slivar_gnomad_gnotate = null
+            }
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'x_denovo_quality' ],
+                    file("\${projectDir}/subworkflows/local/slivar_inheritance/tests/fixtures/x_denovo_quality.vcf.gz", checkIfExists: true),
+                    file("\${projectDir}/subworkflows/local/slivar_inheritance/tests/fixtures/x_denovo_quality.vcf.gz.tbi", checkIfExists: true),
+                    file("\${projectDir}/subworkflows/local/slivar_inheritance/tests/fixtures/x_denovo_quality.ped", checkIfExists: true)
+                ])
+                input[1] = []
+                input[2] = []
+                input[3] = []
+                input[4] = file("\${projectDir}/assets/slivar-functions.js", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def records = path(workflow.out.vcf_tbi.get(0).get(1)).linesGzip.findAll { !it.startsWith('#') }
+            def taggedAt = { tag -> records.findAll { it.split('\t')[7].split(';').any { kv -> kv.startsWith(tag + '=') } }.collect { it.split('\t')[1] } }
+
+            assertAll(
+                { assert workflow.success },
+                { assert records.size() == 6 },
+                { assert taggedAt('x_linked_recessive_denovo') == ['3000000', '3300000'] },
+                { assert taggedAt('x_linked_dominant_denovo') == ['3000000', '3300000'] }
+            )
+        }
+    }
+
     test("moi_tags-absent_parent") {
         // The pipeline rejects such PEDs before this subworkflow runs
         // (validatePedAgainstVcf, BIOINFO-240); this test keeps the JS helpers safe
