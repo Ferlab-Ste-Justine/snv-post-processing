@@ -205,6 +205,8 @@ Five more tags record why a family or a child can't be given a mode of inheritan
 
 Every child with at least one parent in the VCF (trios and duos) gets at most one parental-origin `INFO` tag on each variant it carries, computed by `parental_origin()` in [`assets/slivar-functions.js`](../assets/slivar-functions.js) and wired up via the `--sample-expr` expressions in [`conf/slivar.config`](../conf/slivar.config). In a duo, the parent who wasn't sequenced counts as unknown, as in Radiant, so the duo labels are the ones a trio gets when that parent has no call (mostly `po_possible_*`). A child who is hom-ref, or whose genotype is unknown, gets no parental-origin tag; `non_carrier_proband` / `unknown_proband_genotype` (trios) or the family's `unknown_*_genotype` tag (duos) says why instead. Solos, sibships and the parents themselves get no parental-origin tag.
 
+A parent who is in the VCF also counts as unknown when their call is weak: it rests on only 1–2 reads of the called allele, or it is hom-ref with a GQ below the threshold the de novo tags use (20, or 10 for a father on chrX). The mother's GQ is ignored on non-PAR chrY. Even so, `po_denovo` only says that neither parent's genotype explains the variant: it doesn't check the quality of the child's own call. For a reliable de novo, use `autosomal_dominant_denovo` / `x_linked_*_denovo`.
+
 > [!NOTE]
 > A parent who wasn't sequenced must be written as `0` in the PED, and the pipeline stops before slivar if a sequenced child's PED names a parent who isn't in the VCF. slivar mishandles such a family: when the father is the one missing, it drops the child's link to the mother as well, so the child would look parentless and get no parental-origin tags. See the PED requirements in [usage.md](usage.md#samplesheet-input).
 
@@ -215,10 +217,10 @@ Every child with at least one parent in the VCF (trios and duos) gets at most on
 | `po_father`          | The proband's alt allele(s) are explained by the father's genotype alone.                                                                                                                  |
 | `po_both`            | The proband is hom-alt and both parents carry the alt allele — origin cannot be narrowed further.                                                                                          |
 | `po_ambiguous`       | Both parents' genotypes are consistent with having transmitted the allele; origin can't be resolved.                                                                                       |
-| `po_possible_denovo` | One parent is hom-ref and the other is unknown (no call, or not sequenced) — de novo is possible but not confirmed.                                                                        |
-| `po_possible_mother` | The mother's genotype is consistent with transmission, but the father's genotype is unknown (no call, or not sequenced).                                                                   |
-| `po_possible_father` | The father's genotype is consistent with transmission, but the mother's genotype is unknown (no call, or not sequenced).                                                                   |
-| `po_unknown`         | The child carries the variant, but the parents' genotypes can't resolve where it came from — for example, neither parent has a usable call (no call, or a call resting on only 1–2 reads). |
+| `po_possible_denovo` | One parent is hom-ref and the other is unknown (no call, weak call or not sequenced) — de novo is possible but not confirmed.                                                              |
+| `po_possible_mother` | The mother's genotype is consistent with transmission, but the father's genotype is unknown (no call, weak call or not sequenced).                                                         |
+| `po_possible_father` | The father's genotype is consistent with transmission, but the mother's genotype is unknown (no call, weak call or not sequenced).                                                         |
+| `po_unknown`         | The child carries the variant, but the parents' genotypes can't resolve where it came from — for example, neither parent has a usable call (each has no call, or a call that is too weak). |
 
 Origin is resolved separately depending on the variant's location: autosomal and pseudoautosomal (PAR) sites use one lookup table (proband, father, and mother all diploid); non-PAR X and Y sites use sex-aware tables that account for male hemizygosity. slivar reads a diploid copy of the genotypes, since some callers (e.g. DRAGEN) emit true haploid calls on non-PAR X/Y; the published VCF keeps the caller's genotypes — see the [parental origin notes](usage.md#parental-origin) in the usage docs.
 

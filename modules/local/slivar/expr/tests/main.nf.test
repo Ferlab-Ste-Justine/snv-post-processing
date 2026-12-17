@@ -119,7 +119,7 @@ nextflow_process {
 
             assertAll(
                 { assert process.success },
-                { assert lines.size() == 21 },
+                { assert lines.size() == 32 },
                 { assert lines.find { it.startsWith("chr1\t1000\t") }.contains("po_denovo=kid") },
                 { assert lines.find { it.startsWith("chr1\t2000\t") }.contains("po_mother=kid") },
                 { assert lines.find { it.startsWith("chr1\t3000\t") }.contains("po_father=kid") },
@@ -151,8 +151,28 @@ nextflow_process {
                 { assert !(lines.find { it.startsWith("chrX\t3200000\t") } =~ anyPoTag) },
                 { assert lines.find { it.startsWith("chrY\t3100000\t") }.contains("non_carrier_proband=kid") },
                 { assert !(lines.find { it.startsWith("chrY\t3100000\t") } =~ anyPoTag) },
+                // Hom-ref parent with a weak call (BIOINFO-270): below hq1's GQ threshold,
+                // that parent counts as unknown. GQ 5 (17000, 22000), no read at all
+                // (18000), and GQ 19 against a threshold of 20 (20000; 21000 is at 20).
+                { assert lines.find { it.startsWith("chr1\t17000\t") }.contains("po_possible_denovo=kid") },
+                { assert lines.find { it.startsWith("chr1\t18000\t") }.contains("po_possible_denovo=kid") },
+                { assert lines.find { it.startsWith("chr1\t20000\t") }.contains("po_possible_denovo=kid") },
+                { assert lines.find { it.startsWith("chr1\t21000\t") }.contains("po_denovo=kid") },
+                { assert lines.find { it.startsWith("chr1\t22000\t") }.contains("po_possible_mother=kid") },
+                // AD 0,0 with a good GQ: a parent who is hom-alt for the site's other
+                // alt allele, after the multiallelic split. Still hom-ref for this one.
+                { assert lines.find { it.startsWith("chr1\t19000\t") }.contains("po_denovo=kid") },
+                // The rule is for parents: a hom-ref proband at GQ 5 stays a non-carrier.
+                { assert lines.find { it.startsWith("chr1\t23000\t") }.contains("non_carrier_proband=kid") },
+                // No GQ in FORMAT: slivar can't read it, and the tag must still be set.
+                { assert lines.find { it.startsWith("chr1\t24000\t") }.contains("po_denovo=kid") },
+                // chrX: a father's threshold is 10, as in hq1.
+                { assert lines.find { it.startsWith("chrX\t3300000\t") }.contains("po_denovo=kid") },
+                { assert lines.find { it.startsWith("chrX\t3400000\t") }.contains("po_possible_denovo=kid") },
+                // chrY: the mother has no Y, so her GQ doesn't matter.
+                { assert lines.find { it.startsWith("chrY\t3200000\t") }.contains("po_father=kid") },
                 // A carrier proband never gets a proband-genotype tag.
-                { assert lines.findAll { it.contains("non_carrier_proband=") }.size() == 3 },
+                { assert lines.findAll { it.contains("non_carrier_proband=") }.size() == 4 },
                 { assert lines.findAll { it.contains("unknown_proband_genotype=") }.size() == 3 }
             )
         }

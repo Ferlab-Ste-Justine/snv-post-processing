@@ -27,8 +27,12 @@ function hq(kid, mom, dad, isX) {
   return hq1(kid, isX) && hq1(mom, isX) && hq1(dad, isX)
 }
 
+function min_gq(sample, isX) {
+  return isX && sample.sex == 'male' ? config.min_male_X_GQ : config.min_GQ
+}
+
 function hq1(sample, isX) {
-  var gq = isX && sample.sex == 'male' ? config.min_male_X_GQ : config.min_GQ
+  var gq = min_gq(sample, isX)
   var dp = isX && sample.sex == 'male' ? config.min_male_X_DP : config.min_DP
 
   if (sample.unknown || (sample.GQ < gq)) return false;
@@ -652,6 +656,25 @@ function po_adj(individual) {
   return alt;
 }
 
+// po_adj() for a parent. Decided in BIOINFO-270: a hom-ref parent whose GQ is
+// below hq1()'s threshold counts as unknown. A call that weak can't rule the
+// parent out, so the child gets POSSIBLE_DENOVO (or UNKNOWN), not DENOVO, and
+// POSSIBLE_MOTHER / POSSIBLE_FATHER when the other parent is het. Radiant's own
+// computation doesn't look at GQ.
+//
+// AD 0,0 alone is not a reason to doubt the call. Once multiallelic sites are
+// split, a parent who is hom-alt for the other alt allele is 0/0 with AD 0,0 on
+// this row, however well covered. Where a parent has no read, DRAGEN writes a
+// no-call, not 0/0, so that parent is already unknown.
+//
+// Only for parents: a hom-ref child gets no po_* tag whatever its GQ.
+function po_adj_parent(parent, isX) {
+  var alt = po_adj(parent);
+  // Reading a FORMAT field the VCF doesn't have is an error in slivar.
+  if (alt === 0 && ("GQ" in parent) && parent.GQ < min_gq(parent, isX)) { return -1; }
+  return alt;
+}
+
 // chrom/pos: pass variant.CHROM, variant.POS. kid/dad/mom: slivar sample
 // objects (need .alts and, for kid, .sex -- "male" / "female"); dad or mom is
 // null when that parent isn't in the family.
@@ -665,16 +688,16 @@ function parental_origin(chrom, pos, kid, dad, mom) {
   var k = po_adj(kid);
   if (k === 0 || k === -1) return NO_ORIGIN;
 
+  var CHROM = ("" + chrom).replace(/^chr/i, "");
+
   // dad/mom are passed through as-is (no early-return): AUTOSOMAL_ORIGINS,
   // X_DAUGHTER_ORIGINS, and X_SON_ORIGINS already have full "-1" coverage on
-  // both parents, so po_adj-driven downgrades resolve to the same graduated
+  // both parents, so the downgrades below resolve to the same graduated
   // labels a genuinely-missing genotype would. Y_ORIGINS is missing the
   // dad=-1/mom-known entries specifically -- accepted as-is for now, falls
   // through to the blanket UNKNOWN default in that gap.
-  var d = po_adj(dad);
-  var m = po_adj(mom);
-
-  var CHROM = ("" + chrom).replace(/^chr/i, "");
+  var d = po_adj_parent(dad, CHROM == "X");
+  var m = po_adj_parent(mom, CHROM == "X");
 
   if ((CHROM == "X" || CHROM == "Y") && isPseudoautosomal(CHROM, pos)) {
     // PAR: fully diploid, plain Mendelian (autosomal-equivalent) inheritance.
@@ -683,7 +706,8 @@ function parental_origin(chrom, pos, kid, dad, mom) {
 
   if (CHROM == "Y") {
     if (kid.sex != "male") return UNKNOWN;
-    return Y_ORIGINS[d + "_" + m] || UNKNOWN;
+    // The mother has no Y, so a low GQ from her says nothing about the origin.
+    return Y_ORIGINS[d + "_" + po_adj(mom)] || UNKNOWN;
   }
 
   if (CHROM == "X") {
