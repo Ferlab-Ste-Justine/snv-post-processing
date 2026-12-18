@@ -64,6 +64,32 @@ nextflow_process {
         }
     }
 
+    test("DRAGEN targeted caller records are dropped") {
+
+        // DRAGEN writes the targeted calls (INFO/TARGETED) beside the germline records of the same
+        // variants, which it flags TargetedConflict. The LPA call holds one GT allele per KIV-2 copy.
+        when {
+            process {
+                """
+                input[0] = [ [ id:'targeted' ], file("${moduleTestDir}/dragen_targeted.g.vcf", checkIfExists: true), [] ]
+                """
+            }
+        }
+
+        then {
+            def records = path(process.out.vcf[0][1]).linesGzip.findAll { !it.startsWith('#') }.collect { it.split('\t') }
+            assertAll(
+                { assert process.success },
+                // 7 records in: the 3 targeted ones are gone, each germline record and the block stay.
+                { assert records.collect { it[1] } == ['155235252', '155236000', '155237000', '160611111'] },
+                { assert records.every { !it[7].contains('TARGETED') } },
+                // TargetedConflict is removed from FILTER, and so from FT; the other filters stay.
+                { assert records.collect { it[6] } == ['PASS', 'LowDepth', 'PASS', 'PASS'] },
+                { assert records.collect { it[9] } == ['0/1:15,14,0:40:PASS', '0/1:2,1,0:5:LowDepth', '0/0:30,0:60:PASS', '0/1:20,3,0:30:PASS'] }
+            )
+        }
+    }
+
     test("two samples - fails") {
 
         when {

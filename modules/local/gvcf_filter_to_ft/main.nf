@@ -1,6 +1,9 @@
 // Copies each record's FILTER into FORMAT/FT, in a single-sample gVCF (BIOINFO-265). The merge
 // (BCFTOOLS_MERGE_GVCFS) keeps one FILTER per row, PASS when any member is PASS, but FORMAT fields
 // per sample: with FT, each member keeps the FILTER of their own variant record or reference block.
+// Drops DRAGEN's targeted caller records (INFO/TARGETED) first: most repeat a germline record of the
+// same variant, so the merge would give the family two rows for it, and the LPA ones hold one GT
+// allele per KIV-2 copy, which nothing downstream reads as a genotype.
 process GVCF_FILTER_TO_FT {
     tag "$meta.id"
     label 'process_low'
@@ -27,6 +30,9 @@ process GVCF_FILTER_TO_FT {
 
     # Stops on a gVCF with more than one sample, or with an FT already (it would be written twice).
     # A sample column may hold fewer values than FORMAT has keys: padded first, so FT gets its own.
+    # Targeted caller records are dropped, and TargetedConflict, which DRAGEN sets on the germline
+    # record to point to them, is removed from FILTER. Matched in awk, not with a bcftools
+    # expression: bcftools stops on a tag the header doesn't define, as in a gVCF from another caller.
     bcftools view ${gvcf} \\
         | awk 'BEGIN { FS = OFS = "\\t" }
             /^##FORMAT=<ID=FT,/ { print "ERROR: ${gvcf} already has a FORMAT/FT field" > "/dev/stderr"; exit 1 }
@@ -37,7 +43,11 @@ process GVCF_FILTER_TO_FT {
                 print
                 next
             }
+            \$8 ~ /(^|;)TARGETED(;|\$)/ { next }
             {
+                k = split(\$7, filters, ";"); kept = ""
+                for (i = 1; i <= k; i++) if (filters[i] != "TargetedConflict") kept = kept (kept == "" ? "" : ";") filters[i]
+                \$7 = (kept == "" ? "PASS" : kept)
                 n = split(\$9, keys, ":"); m = split(\$10, values, ":")
                 for (i = m; i < n; i++) \$10 = \$10 ":."
                 \$9 = \$9 ":FT"; \$10 = \$10 ":" \$7

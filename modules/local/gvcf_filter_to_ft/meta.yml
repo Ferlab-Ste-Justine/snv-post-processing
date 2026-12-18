@@ -3,6 +3,8 @@ description: |
   Copy each record's FILTER into FORMAT/FT, in a single-sample gVCF, so that each member keeps
   their own filter through the family merge (`bcftools merge` keeps one FILTER per row, but
   FORMAT fields per sample). Fails on a gVCF with more than one sample, or with an FT already.
+  Drops DRAGEN's targeted caller records (INFO/TARGETED), most of which repeat a germline record
+  of the same variant, and removes the TargetedConflict filter that points to them.
   Used by the genotype step with `genotyping_method` 'bcftools_merge' (BIOINFO-265).
 keywords:
   - bcftools
