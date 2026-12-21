@@ -259,11 +259,13 @@ Options that correspond to application properties (e.g., typically `--exomiser.s
 
 ### Slivar inheritance step
 
-The pipeline can run a [slivar](https://github.com/brentp/slivar)-based inheritance subworkflow that:
+The pipeline can run a slivar-based inheritance subworkflow that:
 
 1. Tags variants by mode of inheritance (de novo, recessive, dominant, X-linked variants, and compound-het candidate sides) using `slivar expr`.
 2. Identifies compound heterozygotes from the tagged VCF using `slivar compound-hets`.
 3. Merges the compound-het annotations back into the expression-tagged VCF using `bcftools annotate`.
+
+It runs [slivar-rs](https://github.com/dmorais/Slivar-rs) (`ferlabcrsj/slivar-rs:0.3.0`), a Rust port of [slivar](https://github.com/brentp/slivar) with the same commands, expressions and output. Where it differs from slivar, see its [differences from upstream](https://github.com/dmorais/Slivar-rs/blob/main/docs/differences-from-upstream.md). The ones that show in this pipeline's output: slivar-rs reads haploid genotypes (see [Parental origin](#parental-origin)), and the `highest_impact_order` INFO field follows slivar 0.3.4's numbering, not 0.3.1's.
 
 This step runs per family when either:
 
@@ -311,7 +313,7 @@ Slivar output is always written to the `slivar` subfolder within the main output
 
 For every child with at least one parent in the VCF (trios and duos), the slivar step additionally tags each variant with its most likely parental origin (`po_denovo`, `po_mother`, `po_father`, `po_both`, `po_ambiguous`, `po_possible_denovo`, `po_possible_mother`, `po_possible_father`, `po_unknown`), computed by `parental_origin()` in `assets/slivar-functions.js`. Origin is resolved separately for autosomal/PAR, X (son/daughter), and Y sites, and genotype calls backed by very low allele depth, like a parent's hom-ref call with a low GQ, are treated as unknown rather than trusted. In a duo, the parent who wasn't sequenced counts as unknown. A child who is hom-ref or whose genotype is unknown gets no parental-origin tag. Solos and sibships get none either; they get `unknown_parents_genotype`. An unsequenced parent must be written as `0` in the PED (see [Samplesheet input](#samplesheet-input)). See [output.md](output.md#slivar-step-slivar) for what each tag means.
 
-Some callers (e.g. DRAGEN) write hemizygous non-PAR X/Y calls in males as haploid genotypes (`1`), which slivar can't read: they would come out as unknown (`po_unknown` or `unknown_proband_genotype`). So slivar reads a copy made diploid with `bcftools +fixploidy` (`1` becomes `1|1`), and its tags are then copied back onto the VCF it was given: the published slivar VCF, like every other output, keeps the caller's genotypes. This happens at every entry point, `--step inheritance` included.
+Some callers (e.g. DRAGEN) write hemizygous non-PAR X/Y calls in males as haploid genotypes (`1`). The original slivar can't read them, but slivar-rs reads them as they are: a haploid `1` is hom-alt (dosage 2) and a haploid `0` hom-ref, the classes the rules expect for a male on X or Y. The published slivar VCF, like every other output, keeps the caller's genotypes.
 
 ### Customize versions and commands
 

@@ -647,7 +647,10 @@ function po_adj(individual) {
   if (individual === null) { return -1; }
   var alt = individual.alts;
   if (alt === -1 || alt === undefined) { return -1; }
-  if (typeof individual.AD !== "undefined" && individual.AD.length > 1) {
+  // `"AD" in`, not `typeof individual.AD`: slivar-rs raises an error when a record has no
+  // AD (upstream slivar served the previous record's), and that error would drop the
+  // sample's po_* tag at this variant (BIOINFO-268).
+  if (("AD" in individual) && individual.AD.length > 1) {
     var ad_ref = individual.AD[0];
     var ad_alt = individual.AD[1];
     if ((alt === 1 || alt === 2) && ad_alt > 0 && ad_alt < 3) { return -1; }

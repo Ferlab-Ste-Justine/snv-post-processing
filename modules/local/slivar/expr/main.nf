@@ -2,11 +2,13 @@ process SLIVAR_EXPR {
     tag "$meta.id"
     label 'process_single'
 
-    // No biocontainer for slivar: brentp (its author) publishes the image on Docker Hub. Pinned
-    // to a release tag: untagged, it floats with :latest (same image as v0.3.1 as of 2026-11).
-    // The docker.io/ prefix keeps a global docker.registry from rewriting it to a registry
-    // that doesn't host it.
-    container "docker.io/brentp/slivar:v0.3.1"
+    // slivar-rs, the Rust port of slivar (https://github.com/dmorais/Slivar-rs), BIOINFO-268. It
+    // reads haploid GTs (DRAGEN's male non-PAR X/Y calls) itself, so its input needs no
+    // +fixploidy. Ferlab's image (Ferlab-Ste-Justine/nextflow-docker-images) installs it as
+    // `slivar` too, with bcftools 1.20 for the pipe below. Pinned to a release tag; the
+    // docker.io/ prefix keeps a global docker.registry from rewriting it to a registry that
+    // doesn't host it.
+    container "docker.io/ferlabcrsj/slivar-rs:0.3.0"
 
     input:
     tuple val(meta), path(vcf), path(tbi), path(ped)
@@ -48,7 +50,7 @@ process SLIVAR_EXPR {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        slivar: \$(slivar 2>&1 | head -n1 | sed 's/^.*version: //; s/ .*\$//')
+        slivar-rs: \$(slivar --version 2>&1 | sed 's/^slivar-rs //')
         bcftools : \$(bcftools --version 2>&1 | head -n1 | sed 's/^.*bcftools //; s/ .*\$//')
     END_VERSIONS
     """
@@ -64,7 +66,7 @@ process SLIVAR_EXPR {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        slivar: \$(slivar 2>&1 | head -n1 | sed 's/^.*version: //; s/ .*\$//')
+        slivar-rs: \$(slivar --version 2>&1 | sed 's/^slivar-rs //')
         bcftools : \$(bcftools --version 2>&1 | head -n1 | sed 's/^.*bcftools //; s/ .*\$//')
     END_VERSIONS
     """

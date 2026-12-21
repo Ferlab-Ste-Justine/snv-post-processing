@@ -267,8 +267,8 @@ workflow SNV_POST_PROCESSING {
         //normalize variants
         SPLIT_MULTIALLELICS(vcf_for_norm, [[id: 'reference'], pathReferenceGenomeFasta])
         ch_versions = ch_versions.mix(SPLIT_MULTIALLELICS.out.versions)
-        // Haploid GTs (DRAGEN's male non-PAR X/Y calls) are kept: only slivar's input is made
-        // diploid, inside SLIVAR_INHERITANCE.
+        // Haploid GTs (DRAGEN's male non-PAR X/Y calls) are kept: slivar-rs reads them as they
+        // are (SLIVAR_INHERITANCE).
         ch_output_from_splitMultiAllelics = SPLIT_MULTIALLELICS.out.vcf.join(SPLIT_MULTIALLELICS.out.tbi)
 
         if (params.save_genotyped || !params.tools) {

@@ -135,7 +135,7 @@ The `slivar` subdirectory contains the output of the slivar inheritance subworkf
 
 For each family, the directory contains:
 
-- `variants.<FAMILY_ID>.snv.vep.slivar.vcf.gz` and `.vcf.gz.tbi`: the VEP-annotated VCF re-annotated with the slivar inheritance tags (see below) and the compound-het annotation (`slivar_comphet`). The intermediate `comphet_side`/`het_side`/`denovo_side` INFO fields used to drive compound-het detection are stripped from the published file.
+- `variants.<FAMILY_ID>.snv.vep.slivar.vcf.gz` and `.vcf.gz.tbi`: the VEP-annotated VCF re-annotated with the slivar inheritance tags (see below) and the compound-het annotation (`slivar_comphet`). The intermediate `comphet_side`/`het_side`/`denovo_side` INFO fields used to drive compound-het detection are stripped from the published file. slivar also writes `highest_impact_order`, numbered following slivar 0.3.4's impact order; nothing in the pipeline reads it.
 - `<FAMILY_ID>.expr.slivar.summary.txt`: per-expression hit counts emitted by `slivar expr`.
 - `<FAMILY_ID>.ch.slivar.summary.txt`: per-expression hit counts emitted by `slivar compound-hets`.
 
@@ -222,7 +222,7 @@ A parent who is in the VCF also counts as unknown when their call is weak: it re
 | `po_possible_father` | The father's genotype is consistent with transmission, but the mother's genotype is unknown (no call, weak call or not sequenced).                                                         |
 | `po_unknown`         | The child carries the variant, but the parents' genotypes can't resolve where it came from — for example, neither parent has a usable call (each has no call, or a call that is too weak). |
 
-Origin is resolved separately depending on the variant's location: autosomal and pseudoautosomal (PAR) sites use one lookup table (proband, father, and mother all diploid); non-PAR X and Y sites use sex-aware tables that account for male hemizygosity. slivar reads a diploid copy of the genotypes, since some callers (e.g. DRAGEN) emit true haploid calls on non-PAR X/Y; the published VCF keeps the caller's genotypes — see the [parental origin notes](usage.md#parental-origin) in the usage docs.
+Origin is resolved separately depending on the variant's location: autosomal and pseudoautosomal (PAR) sites use one lookup table (proband, father, and mother all diploid); non-PAR X and Y sites use sex-aware tables that account for male hemizygosity. some callers (e.g. DRAGEN) emit true haploid calls on non-PAR X/Y, which slivar-rs reads as hemizygous calls; the published VCF keeps the caller's genotypes — see the [parental origin notes](usage.md#parental-origin) in the usage docs.
 
 ### Notes
 

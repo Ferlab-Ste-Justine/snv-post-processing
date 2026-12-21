@@ -10,14 +10,14 @@ keywords:
   - genomics
   - variant
 tools:
-  - "slivar":
-      description: "filter/annotate variants in VCF/BCF format with simple expressions."
-      homepage: "https://github.com/brentp/slivar"
-      documentation: "https://github.com/brentp/slivar/wiki"
-      tool_dev_url: "https://github.com/brentp/slivar"
+  - "slivar-rs":
+      description: "Rust port of slivar: filter/annotate variants in VCF/BCF format with simple expressions. Reads haploid genotypes as hemizygous calls."
+      homepage: "https://github.com/dmorais/Slivar-rs"
+      documentation: "https://github.com/dmorais/Slivar-rs/blob/main/README.md"
+      tool_dev_url: "https://github.com/dmorais/Slivar-rs"
       doi: "10.1038/s41525-021-00227-3"
       licence: ["MIT"]
-      identifier: biotools:slivar
+      identifier: ""
 
 input:
   - meta:
