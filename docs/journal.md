@@ -85,7 +85,7 @@ _Decided 2026-12-21, BIOINFO-268._
 - Validate on DRAGEN data with haploid X/Y calls. The test profile's data is chr22 only, the image PR used GATK trios, and only the fixtures have haploid calls.
 - `hq1()` in `assets/slivar-functions.js` reads `sample.AD[0]` without checking that AD exists. None of the test data lacks AD, so nothing failed; on a record without AD, the expressions that call it are now false for that sample.
 - Check the `x_linked_dominant` change on a known X-linked dominant family before it goes to production, as the review asks.
-- A father whose call on non-PAR X is a diploid `1/1` is still rejected as a compound-het side: only a haploid call marks him hemizygous. Whether the `gatk` genotyping route writes haploid or diploid male X calls hasn't been checked.
+- A father whose non-PAR X call is a diploid `1/1` is still rejected as a compound-het side, since only a haploid call marks him hemizygous. That happens with gVCFs from a caller run at ploidy 2, such as GATK HaplotypeCaller by default, not with DRAGEN's: both genotyping routes keep its haploid calls. For `gatk`, checked on 2026-12-21 with GATK 4.5.0.0: on a copy of a test gVCF whose calls were made haploid, CombineGVCFs then GenotypeGVCFs wrote every haploid `1` and `0` as a haploid GT. Open question: should a male's diploid `1/1` outside the PARs count as hemizygous too?
 - cnv-post-processing still runs `brentp/slivar:v0.3.1` with its own rules; moving it to slivar-rs is a separate ticket.
 
 ## TODO
