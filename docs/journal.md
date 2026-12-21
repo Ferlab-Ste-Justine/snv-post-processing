@@ -73,18 +73,19 @@ _Decided 2026-12-21, BIOINFO-268._
 **Why:**
 
 - slivar-rs reads a haploid `1` as hom-alt (`alts` 2) and a haploid `0` as hom-ref, the classes `+fixploidy -f 2` gave slivar. The diploid copy and the step that copied slivar's tags back onto the original VCF were only there because slivar can't read haploid GTs (BIOINFO-217).
-- Same results. On the test profile's three families (`--step inheritance` on the same VEP VCFs), every tag, genotype and summary table is identical. The subworkflow tests, whose fixtures have haploid chrX calls, pass unchanged. The image PR found the same tags as the `+fixploidy` workflow on 20 1000 Genomes WGS trios, with `slivar expr` about twice as fast.
+- The engine swap alone gives the same results. On the test profile's three families (`--step inheritance` on the same VEP VCFs), every tag, genotype and summary table is identical. The subworkflow tests, whose fixtures have haploid chrX calls, pass unchanged. The image PR found the same tags as the `+fixploidy` workflow on 20 1000 Genomes WGS trios, with `slivar expr` about twice as fast.
 - A selector would keep both routes, and the fixploidy steps with them, to maintain and test.
 
 **What does change:** `highest_impact_order` in the published VCF follows slivar 0.3.4's numbering (nothing in the pipeline reads it), and INFO fields can be in another order. In the JS, a field a record lacks is an error in slivar-rs where slivar served the previous record's value: test it with `"AD" in sample`, not `typeof sample.AD`. Such errors make the expression false for that sample, and the run stops if more than 20% of variants fail after the first 1,000.
+
+**Hemizygous fathers, in the same ticket:** slivar-rs marks a haploid call as hemizygous (`sample.hemi`), and the rules now use it (`is_hemi()`, which also lets the file load in the original slivar). This applies the decision of 2026-12-14 (David Morais, Julien Tremblay, in the Claude Doc "slivar-functions.js review against slivar-rs v0.3.0"): an X-linked compound het through a hemizygous father is reported whatever his affected status, and its interpretation is left to the geneticists. With the earlier rules, a trio never paired a daughter's variant from her father (`comphet_side` rejected his `alts` 2), and a duo did only when he was affected (`present_parent_hom_alt`). The review's third fix is in too: `segregating_dominant_x` accepted an affected daughter's affected father only if he was `het`, which a male on non-PAR X almost never is; it now also accepts him hom-alt, hemizygous or diploid `1/1`. That bug came from upstream slivar. These change results on chrX, but not on the test profile's families or on the earlier fixtures. `subworkflows/local/slivar_inheritance/tests/fixtures/hemi_father` covers each case.
 
 **Follow-ups:**
 
 - Validate on DRAGEN data with haploid X/Y calls. The test profile's data is chr22 only, the image PR used GATK trios, and only the fixtures have haploid calls.
 - `hq1()` in `assets/slivar-functions.js` reads `sample.AD[0]` without checking that AD exists. None of the test data lacks AD, so nothing failed; on a record without AD, the expressions that call it are now false for that sample.
-- Hemizygous-father rules, in a ticket of their own because they change results:
-  - `comphet_side` rejects a hemizygous father (`alts` 2), so a daughter's X-linked compound het with one variant from each parent is never paired. slivar-rs 0.3.0's own `comphet_side` accepts him (`sample.hemi`).
-  - `segregating_dominant_x` requires an affected father to be `het`, which a male on non-PAR X never is, so a daughter never gets `x_linked_dominant` from her affected father.
+- Check the `x_linked_dominant` change on a known X-linked dominant family before it goes to production, as the review asks.
+- A father whose call on non-PAR X is a diploid `1/1` is still rejected as a compound-het side: only a haploid call marks him hemizygous. Whether the `gatk` genotyping route writes haploid or diploid male X calls hasn't been checked.
 - cnv-post-processing still runs `brentp/slivar:v0.3.1` with its own rules; moving it to slivar-rs is a separate ticket.
 
 ## TODO

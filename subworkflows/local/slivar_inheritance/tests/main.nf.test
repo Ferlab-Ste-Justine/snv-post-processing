@@ -200,6 +200,74 @@ nextflow_workflow {
         }
     }
 
+    test("comphet-hemi_father") {
+        // A father's haploid chrX call (DRAGEN's `1` or `0`) counts as hemizygous
+        // (BIOINFO-268). Decision of 2026-12-14: a daughter's X-linked compound het
+        // through a hemizygous father is reported whatever his affected status.
+        //   chrX:20000000  GENEX  each daughter's het from her father
+        //   chrX:20000100  GENEX  each daughter's het from her mother (F1, F2) -> pairs
+        //     F1  trio, unaffected father `1`                -> pairs
+        //     F2  trio, unaffected father diploid `1/1`      -> no pair: a hom-alt father
+        //                                                       still rejects the side
+        //     F3  duo, affected father `1`                   -> pairs (it did before)
+        //     F4  duo, unaffected father `1`                 -> pairs
+        //   chrX:30000000  GENEY  affected father, unaffected mother and son,
+        //                         affected het daughter: x_linked_dominant
+        //     F5  father `1`, son `0`; F6  father `1/1`, son `0/0`
+        //   F3 also gets x_linked_dominant at chrX:20000000: affected father and daughter.
+        when {
+            params {
+                outdir = "$outputDir"
+                slivar_gnomad_gnotate = null
+            }
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'hemi_father' ],
+                    file("\${projectDir}/subworkflows/local/slivar_inheritance/tests/fixtures/hemi_father.vcf.gz", checkIfExists: true),
+                    file("\${projectDir}/subworkflows/local/slivar_inheritance/tests/fixtures/hemi_father.vcf.gz.tbi", checkIfExists: true),
+                    file("\${projectDir}/subworkflows/local/slivar_inheritance/tests/fixtures/hemi_father.ped", checkIfExists: true)
+                ])
+                input[1] = []
+                input[2] = []
+                input[3] = []
+                input[4] = file("\${projectDir}/assets/slivar-functions.js", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def lines = path(workflow.out.vcf_tbi.get(0).get(1)).linesGzip
+            def samples = lines.find { it.startsWith('#CHROM') }.split('\t')[9..-1]
+            def records = lines.findAll { !it.startsWith('#') }
+            // "CHROM:POS" -> INFO tag -> values
+            def infoAt = records.collectEntries { line ->
+                def cols = line.split('\t')
+                [ ("${cols[0]}:${cols[1]}".toString()): cols[7].split(';').findAll { it.contains('=') }.collectEntries { kv ->
+                    def (k, v) = kv.split('=', 2) as List
+                    [ (k): v.split(',') as List ]
+                } ]
+            }
+            def comphetKids = { pos -> (infoAt[pos]['slivar_comphet'] ?: []).collect { it.split('/')[0] } as Set }
+            def gtAt = { pos, sample -> records.find { it.startsWith(pos.replace(':', '\t') + '\t') }.split('\t')[9 + samples.indexOf(sample)].split(':')[0] }
+
+            assertAll(
+                { assert workflow.success },
+                { assert records.size() == 3 },
+                { assert comphetKids('chrX:20000000') == ['f1kid', 'f3kid', 'f4kid'] as Set },
+                { assert comphetKids('chrX:20000100') == ['f1kid', 'f3kid', 'f4kid'] as Set },
+                { assert infoAt['chrX:20000000']['slivar_comphet'].every { it.contains('/GENEX/') } },
+                { assert comphetKids('chrX:30000000') == [] as Set },
+                { assert infoAt['chrX:20000000']['x_linked_dominant'] as Set == ['f3kid', 'f3dad'] as Set },
+                { assert infoAt['chrX:30000000']['x_linked_dominant'] as Set == ['f5dau', 'f5dad', 'f6dau', 'f6dad'] as Set },
+                { assert !infoAt['chrX:20000100'].containsKey('x_linked_dominant') },
+                // The fathers' haploid GTs are kept as the caller wrote them.
+                { assert gtAt('chrX:20000000', 'f1dad') == '1' },
+                { assert gtAt('chrX:30000000', 'f5son') == '0' }
+            )
+        }
+    }
+
     test("moi_tags-x_denovo_quality") {
         // An X de novo needs a good call in every member, as an autosomal one does.
         // Two trios with unaffected parents, one with an affected son (XS) and one with an

@@ -48,19 +48,30 @@ function hq1(sample, isX) {
 // ---------------------------------------------------------------------------
 // Used by `--trio 'comphet_side:comphet_side(kid, mom, dad)'` in slivar.config.
 
+// True iff `sample` has a haploid (hemizygous) call: a male on X or Y, as the
+// caller wrote it. sample.hemi exists only in slivar-rs (>= 0.2.0). The
+// original slivar has no such attribute, and reading one it doesn't have is an
+// error ("unknown attribute:hemi"), so check that it exists first. With the
+// original slivar, or a +fixploidy VCF, this is always false.
+function is_hemi(sample) { return ("hemi" in sample) && sample.hemi; }
+
 // True iff `sample` looks like one side of a compound het in isolation.
+// A hemizygous call to the first alternate (a father on X) carries one allele
+// to transmit, like a het.
 function solo_ch_het_side(sample) {
-  return sample.het && hq1(sample)
+  return (sample.het || (is_hemi(sample) && sample.GT[0] == 1)) && hq1(sample)
 }
 
 // Standard slivar trio comphet_side: kid het, parents asymmetric (one het
 // one hom_ref) so we can pin which parent the variant came from, and
 // neither parent hom_alt (clinical heuristic: an unaffected hom_alt parent
 // is strong evidence the variant isn't pathogenic enough to be a comphet side).
+// Exception: a hemizygous father on X (alts 2) is accepted, so a daughter's
+// X-linked compound het with one variant from each parent is reported.
 function comphet_side(kid, mom, dad) {
   return kid.het
       && (solo_ch_het_side(mom) != solo_ch_het_side(dad))
-      && mom.alts != 2 && dad.alts != 2
+      && (mom.alts != 2 || is_hemi(mom)) && (dad.alts != 2 || is_hemi(dad))
       && solo_ch_het_side(kid) && hq1(mom) && hq1(dad);
 }
 
@@ -173,7 +184,7 @@ function segregating_dominant_x(s) {
   // Female: inherited dominant only -- de novos on chrX are handled by segregating_denovo_x.
   if (("mom" in s) || ("dad" in s)) {
     if (!((("mom" in s) && s.mom.affected && s.mom.het)
-      || (("dad" in s) && s.dad.affected && s.dad.het))) return false;
+      || (("dad" in s) && s.dad.affected && (s.dad.het || s.dad.hom_alt)))) return false;
     if (("dad" in s) && !hq1(s.dad, true)) return false;
     if (("mom" in s) && !hq1(s.mom, true)) return false;
   }
@@ -231,13 +242,13 @@ function family_of(s) {
 // True iff any UNAFFECTED PARENT in the family is hom_alt. Used to drop
 // duo het_side candidates that wouldn't be a plausible disease-causing
 // comphet side (mirrors the mom.alts != 2 && dad.alts != 2 rule in
-// the trio comphet_side function).
+// the trio comphet_side function; a hemizygous parent doesn't count, as there).
 function present_parent_hom_alt(fam) {
   for (var i=0; i<fam.length; i++) {
     var s = fam[i];
     if (s.affected) continue;
     if (!has_kids_in_fam(s)) continue;  // skip non-parents (siblings)
-    if (s.hom_alt && hq1(s)) return true;
+    if (s.hom_alt && !is_hemi(s) && hq1(s)) return true;
   }
   return false;
 }
@@ -444,9 +455,10 @@ function proband_gt_unknown(kid)  { return po_adj(kid) === -1; }
 //     0 = 0% alt (all copies ref)
 //     1 = 50% alt (exactly possible only with 2 copies: one ref, one alt — heterozygous)
 //     2 = 100% alt (every copy present is alt)
-// They never expose raw genotype ploidy (a true haploid "1" GT vs a diploid
-// "1/1" GT). The Python implementation leans on that raw ploidy, in a few
-// X/Y lookup entries, purely as a proxy for whether the site sits in the
+// Upstream slivar never exposes raw genotype ploidy (a true haploid "1" GT vs a
+// diploid "1/1" GT); slivar-rs does (`hemi`, used by is_hemi() above), but the
+// origin tables below don't use it. The Python implementation leans on that raw
+// ploidy, in a few X/Y lookup entries, purely as a proxy for whether the site sits in the
 // pseudoautosomal region (PAR) -- where X and Y both carry the same,
 // fully-diploid, autosomally-recombining sequence -- or in true non-PAR X/Y,
 // where males are genuinely hemizygous.
