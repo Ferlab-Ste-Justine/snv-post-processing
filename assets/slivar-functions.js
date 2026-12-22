@@ -36,6 +36,10 @@ function hq1(sample, isX) {
   var dp = isX && sample.sex == 'male' ? config.min_male_X_DP : config.min_DP
 
   if (sample.unknown || (sample.GQ < gq)) return false;
+  // A record without AD in its FORMAT: slivar-rs raises an error on sample.AD and
+  // sample.AB (upstream slivar served the previous record's), and too many errors
+  // stop the run. A call that can't be checked isn't high quality (BIOINFO-268).
+  if (!("AD" in sample)) return false;
   if ((sample.AD[0] + sample.AD[1]) < dp) return false;
   if (sample.hom_ref) return sample.AB < 0.02
   if (sample.het)     return sample.AB >= config.min_AB && sample.AB <= (1 - config.min_AB)
