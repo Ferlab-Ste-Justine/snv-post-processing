@@ -45,11 +45,11 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:50:10.860303288",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-11-20T20:50:10.860303288"
     },
     "genotype - no tools": {
         "content": [
@@ -92,11 +92,11 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:49:16.64555535",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-11-20T20:49:16.64555535"
     },
     "genotype - exomiser only": {
         "content": [
@@ -142,11 +142,11 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:51:02.60091376",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-11-20T20:51:02.60091376"
     },
     "step inheritance": {
         "content": [
@@ -154,30 +154,24 @@
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
-                },
                 "SLIVAR_COMPOUNDHETS": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SLIVAR_EXPR": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "Workflow": {
                     "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
-        "timestamp": "2026-12-10T00:54:27.914414678",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.2",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-12-21T19:25:37.09316946"
     },
     "genotype - exomiser only, exomiser_start_from_vep ignored without vep": {
         "content": [
@@ -223,11 +217,11 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:51:54.311358817",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-11-20T20:51:54.311358817"
     },
     "genotype - all tools": {
         "content": [
@@ -235,17 +229,11 @@
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
-                    "bcftools": 1.2
-                },
                 "BCFTOOLS_FILTER": {
                     "bcftools": 1.2
                 },
                 "BCFTOOLS_NORM": {
                     "bcftools": 1.2
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
                 },
                 "BCFTOOLS_VIEW": {
                     "bcftools": 1.2
@@ -280,12 +268,12 @@
                     "gatk4": "4.5.0.0"
                 },
                 "SLIVAR_COMPOUNDHETS": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SLIVAR_EXPR": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SPLIT_MULTIALLELICS": {
                     "bcftools": "1.20"
@@ -295,11 +283,11 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:48:25.3525669",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.2",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-12-21T19:18:59.874547238"
     },
     "genotype - all tools, bcftools_merge": {
         "content": [
@@ -307,14 +295,8 @@
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
-                    "bcftools": 1.2
-                },
                 "BCFTOOLS_MERGE_GVCFS": {
                     "bcftools": "1.20"
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
                 },
                 "BCFTOOLS_VIEW": {
                     "bcftools": 1.2
@@ -331,12 +313,12 @@
                     "bcftools": "1.20"
                 },
                 "SLIVAR_COMPOUNDHETS": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SLIVAR_EXPR": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SPLIT_MULTIALLELICS": {
                     "bcftools": "1.20"
@@ -346,11 +328,11 @@
                 }
             }
         ],
-        "timestamp": "2026-12-10T18:08:21.524001049",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.2",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-12-21T19:22:02.001728217"
     },
     "step annotation - all tools, exomiser from the input VCFs": {
         "content": [
@@ -358,12 +340,6 @@
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
-                },
                 "ENSEMBLVEP_VEP": {
                     "ensemblvep": 114.2,
                     "perl-math-cdf": 0.1,
@@ -373,23 +349,23 @@
                     "exomiser": "14.0.0"
                 },
                 "SLIVAR_COMPOUNDHETS": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SLIVAR_EXPR": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "Workflow": {
                     "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
-        "timestamp": "2026-12-10T00:53:45.34352807",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.2",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-12-21T19:25:10.219354178"
     },
     "step normalize - all tools": {
         "content": [
@@ -397,12 +373,6 @@
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
-                },
                 "ENSEMBLVEP_VEP": {
                     "ensemblvep": 114.2,
                     "perl-math-cdf": 0.1,
@@ -412,12 +382,12 @@
                     "exomiser": "14.0.0"
                 },
                 "SLIVAR_COMPOUNDHETS": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SLIVAR_EXPR": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SPLIT_MULTIALLELICS": {
                     "bcftools": "1.20"
@@ -427,11 +397,11 @@
                 }
             }
         ],
-        "timestamp": "2026-12-10T00:53:25.031540221",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.2",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-12-21T19:24:55.659143264"
     },
     "genotype - WES only, download VEP cache": {
         "content": [
@@ -439,17 +409,11 @@
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
-                    "bcftools": 1.2
-                },
                 "BCFTOOLS_FILTER": {
                     "bcftools": 1.2
                 },
                 "BCFTOOLS_NORM": {
                     "bcftools": 1.2
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
                 },
                 "BCFTOOLS_VIEW": {
                     "bcftools": 1.2
@@ -475,12 +439,12 @@
                     "gatk4": "4.5.0.0"
                 },
                 "SLIVAR_COMPOUNDHETS": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SLIVAR_EXPR": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SPLIT_MULTIALLELICS": {
                     "bcftools": "1.20"
@@ -490,11 +454,11 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:52:27.083628878",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.2",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-12-21T19:24:40.009188056"
     },
     "genotype - exomiser, WES only needs neither REMM nor CADD data": {
         "content": [
@@ -528,11 +492,11 @@
                 }
             }
         ],
-        "timestamp": "2026-12-01T16:52:55.290210992",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-12-01T16:52:55.290210992"
     },
     "genotype - all tools, annotation_method vep_rs": {
         "content": [
@@ -540,17 +504,11 @@
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
                 },
-                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
-                    "bcftools": 1.2
-                },
                 "BCFTOOLS_FILTER": {
                     "bcftools": 1.2
                 },
                 "BCFTOOLS_NORM": {
                     "bcftools": 1.2
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
                 },
                 "BCFTOOLS_VIEW": {
                     "bcftools": 1.2
@@ -580,12 +538,12 @@
                     "gatk4": "4.5.0.0"
                 },
                 "SLIVAR_COMPOUNDHETS": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SLIVAR_EXPR": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SPLIT_MULTIALLELICS": {
                     "bcftools": "1.20"
@@ -599,23 +557,17 @@
                 }
             }
         ],
-        "timestamp": "2026-12-10T14:12:58.458136224",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.2",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-12-21T19:21:25.162750494"
     },
     "step annotation - all tools, exomiser from VEP": {
         "content": [
             {
                 "BCFTOOLS_ANNOTATE": {
                     "bcftools": 1.2
-                },
-                "BCFTOOLS_ANNOTATE_RESTORE_PLOIDY": {
-                    "bcftools": 1.2
-                },
-                "BCFTOOLS_PLUGINFIXPLOIDY": {
-                    "bcftools": "1.23.1"
                 },
                 "ENSEMBLVEP_VEP": {
                     "ensemblvep": 114.2,
@@ -626,23 +578,23 @@
                     "exomiser": "14.0.0"
                 },
                 "SLIVAR_COMPOUNDHETS": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "SLIVAR_EXPR": {
-                    "bcftools": 1.13,
-                    "slivar": "0.3.1"
+                    "bcftools": 1.2,
+                    "slivar-rs": "0.3.0"
                 },
                 "Workflow": {
                     "Ferlab-Ste-Justine/snv-post-processing": "v4.0.0"
                 }
             }
         ],
-        "timestamp": "2026-12-10T00:54:05.786290642",
         "meta": {
-            "nf-test": "0.9.5",
+            "nf-test": "0.9.2",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-12-21T19:25:24.598845936"
     },
     "step exomiser": {
         "content": [
@@ -655,10 +607,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-20T20:53:37.057358562",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "24.10.5"
-        }
+        },
+        "timestamp": "2026-11-20T20:53:37.057358562"
     }
 }

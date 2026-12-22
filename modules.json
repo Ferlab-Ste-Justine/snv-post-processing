@@ -20,11 +20,6 @@
                         "git_sha": "feef37435aea56816adf4b3bde1fc76aac327a8d",
                         "installed_by": ["modules"]
                     },
-                    "bcftools/pluginfixploidy": {
-                        "branch": "master",
-                        "git_sha": "feef37435aea56816adf4b3bde1fc76aac327a8d",
-                        "installed_by": ["modules"]
-                    },
                     "bcftools/view": {
                         "branch": "master",
                         "git_sha": "feef37435aea56816adf4b3bde1fc76aac327a8d",

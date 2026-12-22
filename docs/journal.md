@@ -64,6 +64,29 @@ _Decided 2026-09-29, BIOINFO-233._
 - Run `NXF_VER=24.10.5 nextflow run . -profile test,docker -preview` (step 3 of `scripts/run-test-suite.sh`). It catches compile errors like the `prefix` one in seconds.
 - For each new `eval(...)` version command, run it in the container we override the module with, e.g. `docker run --rm --entrypoint "" <image> bash -c '<command>'`. It must exit 0.
 
+### Replace slivar with slivar-rs, without a selector
+
+_Decided 2026-12-21, BIOINFO-268._
+
+**Decision:** the slivar inheritance step runs [slivar-rs](https://github.com/dmorais/Slivar-rs) 0.3.0 (`ferlabcrsj/slivar-rs:0.3.0`, built in Ferlab-Ste-Justine/nextflow-docker-images#14) in place of slivar 0.3.1. There is no parameter to choose the old one, unlike `annotation_method` for vep-rs. `BCFTOOLS_PLUGINFIXPLOIDY` and `BCFTOOLS_ANNOTATE_RESTORE_PLOIDY` are removed.
+
+**Why:**
+
+- slivar-rs reads a haploid `1` as hom-alt (`alts` 2) and a haploid `0` as hom-ref, the classes `+fixploidy -f 2` gave slivar. The diploid copy and the step that copied slivar's tags back onto the original VCF were only there because slivar can't read haploid GTs (BIOINFO-217).
+- The engine swap alone gives the same results. On the test profile's three families (`--step inheritance` on the same VEP VCFs), every tag, genotype and summary table is identical. The subworkflow tests, whose fixtures have haploid chrX calls, pass unchanged. The image PR found the same tags as the `+fixploidy` workflow on 20 1000 Genomes WGS trios, with `slivar expr` about twice as fast.
+- A selector would keep both routes, and the fixploidy steps with them, to maintain and test.
+
+**What does change:** `highest_impact_order` in the published VCF follows slivar 0.3.4's numbering (nothing in the pipeline reads it), and INFO fields can be in another order. In the JS, a field a record lacks is an error in slivar-rs where slivar served the previous record's value: test it with `"AD" in sample`, not `typeof sample.AD`. Such errors make the expression false for that sample, and the run stops if more than 20% of variants fail after the first 1,000. `po_adj()` and `hq1()` check for AD: a call without AD isn't high quality, and a VCF from a caller that writes no AD runs (`hq1-missing_ad` test).
+
+**Hemizygous fathers, in the same ticket:** slivar-rs marks a haploid call as hemizygous (`sample.hemi`), and the rules now use it (`is_hemi()`, which also lets the file load in the original slivar). This applies the decision of 2026-12-14 (David Morais, Julien Tremblay, in the Claude Doc "slivar-functions.js review against slivar-rs v0.3.0"): an X-linked compound het through a hemizygous father is reported whatever his affected status, and its interpretation is left to the geneticists. With the earlier rules, a trio never paired a daughter's variant from her father (`comphet_side` rejected his `alts` 2), and a duo did only when he was affected (`present_parent_hom_alt`). The review's third fix is in too: `segregating_dominant_x` accepted an affected daughter's affected father only if he was `het`, which a male on non-PAR X almost never is; it now also accepts him hom-alt, hemizygous or diploid `1/1`. That bug came from upstream slivar. These change results on chrX, but not on the test profile's families or on the earlier fixtures. `subworkflows/local/slivar_inheritance/tests/fixtures/hemi_father` covers each case.
+
+**Follow-ups:**
+
+- Validate on DRAGEN data with haploid X/Y calls. The test profile's data is chr22 only, the image PR used GATK trios, and only the fixtures have haploid calls.
+- Check the `x_linked_dominant` change on a known X-linked dominant family before it goes to production, as the review asks.
+- A father whose non-PAR X call is a diploid `1/1` is still rejected as a compound-het side, and should count as hemizygous too (decided 2026-12-22). That needs a change in slivar-rs: its `compound-hets` treats only a haploid call as hemizygous (`record_classes` in `src/comphet.rs`), so changing `is_hemi()` alone makes such a father a side but the pair is still rejected (tried in BIOINFO-268). It only arises with gVCFs from a caller run at ploidy 2, such as GATK HaplotypeCaller by default: both genotyping routes keep DRAGEN's haploid calls. For `gatk`, checked on 2026-12-21 with GATK 4.5.0.0: on a copy of a test gVCF whose calls were made haploid, CombineGVCFs then GenotypeGVCFs wrote every haploid `1` and `0` as a haploid GT.
+- cnv-post-processing still runs `brentp/slivar:v0.3.1` with its own rules; moving it to slivar-rs is a separate ticket.
+
 ## TODO
 
 ### Require `confirm-pass` before merging into `main`

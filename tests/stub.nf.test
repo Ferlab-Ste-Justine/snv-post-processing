@@ -57,7 +57,7 @@ nextflow_pipeline {
                     GATK4_VARIANTFILTRATION: 2,
                     SPLIT_MULTIALLELICS: 4,
                     ENSEMBLVEP_VEP: 4,
-                    BCFTOOLS_PLUGINFIXPLOIDY: 3, SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 3,
+                    SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3,
                     EXOMISER: 2
                 ] },
                 // test profile sets exomiser_start_from_vep, and vep runs
@@ -151,7 +151,7 @@ nextflow_pipeline {
                     GATK4_VARIANTFILTRATION: 2,
                     SPLIT_MULTIALLELICS: 4,
                     VEP_RS: 4,
-                    BCFTOOLS_PLUGINFIXPLOIDY: 3, SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 3,
+                    SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3,
                     EXOMISER: 2
                 ] },
                 { assert path("${metaDir}/nextflow.log").text.contains("Running the exomiser analysis using the vep annotated vcf file as input") },
@@ -206,7 +206,7 @@ nextflow_pipeline {
                     BCFTOOLS_MERGE_GVCFS: 4,
                     SPLIT_MULTIALLELICS: 4,
                     ENSEMBLVEP_VEP: 4,
-                    BCFTOOLS_PLUGINFIXPLOIDY: 3, SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 3,
+                    SLIVAR_EXPR: 3, SLIVAR_COMPOUNDHETS: 3, BCFTOOLS_ANNOTATE: 3,
                     EXOMISER: 2
                 ] },
                 { assert path("${metaDir}/nextflow.log").text.contains("Running the exomiser analysis using the vep annotated vcf file as input") }
@@ -358,7 +358,7 @@ nextflow_pipeline {
                     GATK4_VARIANTFILTRATION: 2,
                     SPLIT_MULTIALLELICS: 2,
                     ENSEMBLVEP_DOWNLOAD: 1, ENSEMBLVEP_VEP: 2,
-                    BCFTOOLS_PLUGINFIXPLOIDY: 2, SLIVAR_EXPR: 2, SLIVAR_COMPOUNDHETS: 2, BCFTOOLS_ANNOTATE: 2, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 2,
+                    SLIVAR_EXPR: 2, SLIVAR_COMPOUNDHETS: 2, BCFTOOLS_ANNOTATE: 2,
                     EXOMISER: 1
                 ] }
             )
@@ -384,7 +384,7 @@ nextflow_pipeline {
                     writemeta: 1,
                     SPLIT_MULTIALLELICS: 2,
                     ENSEMBLVEP_VEP: 2,
-                    BCFTOOLS_PLUGINFIXPLOIDY: 1, SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 1,
+                    SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1,
                     EXOMISER: 1
                 ] }
             )
@@ -413,7 +413,7 @@ nextflow_pipeline {
                 { assert tasksPerProcess == [
                     writemeta: 1,
                     ENSEMBLVEP_VEP: 2,
-                    BCFTOOLS_PLUGINFIXPLOIDY: 1, SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 1,
+                    SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1,
                     EXOMISER: 1
                 ] },
                 { assert !path("${metaDir}/nextflow.log").text.contains("Running the exomiser analysis using the vep annotated vcf file as input") }
@@ -440,7 +440,7 @@ nextflow_pipeline {
                 { assert tasksPerProcess == [
                     writemeta: 1,
                     ENSEMBLVEP_VEP: 2,
-                    BCFTOOLS_PLUGINFIXPLOIDY: 1, SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 1,
+                    SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1,
                     EXOMISER: 1
                 ] },
                 { assert path("${metaDir}/nextflow.log").text.contains("Running the exomiser analysis using the vep annotated vcf file as input") }
@@ -468,7 +468,7 @@ nextflow_pipeline {
                 { assert snapshot(removeNextflowVersion("$outputDir/pipeline_info/snv-post-processing_software_mqc_versions.yml")).match() },
                 { assert tasksPerProcess == [
                     writemeta: 1,
-                    BCFTOOLS_PLUGINFIXPLOIDY: 1, SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1, BCFTOOLS_ANNOTATE_RESTORE_PLOIDY: 1
+                    SLIVAR_EXPR: 1, SLIVAR_COMPOUNDHETS: 1, BCFTOOLS_ANNOTATE: 1
                 ] },
                 // the test profile's tools include exomiser, which this step doesn't run
                 { assert path("${metaDir}/nextflow.log").text.contains("Skipping exomiser: --step inheritance only runs slivar.") }
